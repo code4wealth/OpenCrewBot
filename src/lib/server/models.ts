@@ -2,6 +2,7 @@
 // Mastra's model router uses) keeps the picker useful before a key is added;
 // with NEBIUS_API_KEY set, the live Token Factory list decides what's available.
 import type { ModelOption } from "@/lib/shared/types";
+import { staticPrice } from "./model-router";
 
 export const DEFAULT_MODEL = "MiniMaxAI/MiniMax-M3";
 
@@ -38,6 +39,22 @@ function fromRow([id, context, tools, reasoning, vision, inPerM, outPerM]: Row, 
 }
 
 const staticOptions = STATIC.map((r) => fromRow(r));
+
+// Non-Nebius providers we surface so any configured provider is usable from
+// the UI even without a Token Factory key. Prices are static estimates
+// (docs/COSTS.md); tools/reasoning flags are the provider defaults.
+const OTHER_PROVIDERS: Row[] = [
+  ["anthropic/claude-sonnet-4-5", 200000, true, true, false, 3, 15],
+  ["anthropic/claude-haiku-4-5", 200000, true, true, false, 1, 5],
+  ["google/gemini-2.5-flash", 1048576, true, true, false, 0.3, 2.5],
+  ["google/gemini-2.5-pro", 1048576, true, true, true, 1.25, 10],
+  ["openai/gpt-4o", 128000, true, true, true, 2.5, 10],
+  ["openai/gpt-4o-mini", 128000, true, true, false, 0.15, 0.6],
+  ["local/qwen3:8b", 131072, true, false, false, 0, 0],
+  ["local/llama3.3:70b", 131072, true, false, false, 0, 0],
+];
+
+const otherOptions = OTHER_PROVIDERS.map((r) => fromRow(r));
 
 interface LiveModel {
   id: string;
@@ -93,18 +110,32 @@ async function fetchLive(): Promise<ModelOption[] | null> {
   }
 }
 
-/** The catalog, live from Token Factory when a key is set. `fresh` skips the 10-minute cache. */
+/** The catalog, live from Token Factory when a key is set, plus every other
+ * provider we support statically. `fresh` skips the 10-minute cache. */
 export async function listModels(fresh = false): Promise<ModelOption[]> {
   const cached = g.__opencrewbotModels;
   if (!fresh && cached && Date.now() - cached.at < LIVE_TTL_MS) return cached.options;
   const live = await fetchLive();
-  const options = (live ?? staticOptions).slice().sort((a, b) => Number(b.tools) - Number(a.tools) || a.id.localeCompare(b.id));
+  const nebius = live ?? staticOptions;
+  const known = new Set(nebius.map((o) => o.id));
+  const options = [...nebius, ...otherOptions.filter((o) => !known.has(o.id))].sort(
+    (a, b) => Number(b.tools) - Number(a.tools) || a.id.localeCompare(b.id),
+  );
   if (live) g.__opencrewbotModels = { at: Date.now(), options };
   return options;
 }
 
 export async function findModel(id: string): Promise<ModelOption | undefined> {
   return (await listModels()).find((m) => m.id === id) ?? staticOptions.find((m) => m.id === id);
+}
+
+/** Price one call. Nebius uses the (live) catalog; other providers the static table. */
+export function costUsdFor(ref: string, input: number, output: number): number | null {
+  const parsed = ref.match(/^([a-z0-9-]+)\//);
+  if (!parsed || parsed[1] === "nebius" || parsed[1] === "mock") return null;
+  const price = staticPrice(ref);
+  if (!price) return null;
+  return (input * price.inputPerM + output * price.outputPerM) / 1e6;
 }
 
 export function costUsd(model: ModelOption | undefined, input: number, output: number): number | null {

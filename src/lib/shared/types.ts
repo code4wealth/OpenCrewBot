@@ -2,6 +2,28 @@
 
 export type ApprovalMode = "ask" | "full";
 
+/** Which permission policy a bot runs under (PRD FR-G1). */
+export type PermissionLevel = "ask_first" | "controlled" | "full";
+
+/** Per-agent model config: a primary ref plus an ordered fallback chain (PRD FR-J2). */
+export interface BotModelConfig {
+  /** e.g. "nebius/MiniMaxAI/MiniMax-M3", "anthropic/claude-sonnet-4-5", "local/qwen3:8b". */
+  primary: string;
+  /** Tried in order when the primary fails. Refs with unset env keys are skipped. */
+  fallback: string[];
+}
+
+export interface ProviderStatus {
+  id: string;
+  label: string;
+  /** How models are resolved: the Mastra registry (env key) or an explicit OpenAI-compatible URL. */
+  kind: "registry" | "openai-compatible" | "mock";
+  configured: boolean;
+  /** The env keys that must be set, for display. Values are never returned. */
+  envKeys: string[];
+  note?: string;
+}
+
 export interface BotTools {
   /** Tavily search, extract and crawl. */
   webSearch: boolean;
@@ -26,6 +48,8 @@ export interface Bot {
   emoji: string;
   color: string;
   model: string;
+  /** Multi-model config. Falls back to `{ primary: model, fallback: [] }` when unset. */
+  modelConfig?: BotModelConfig;
   tools: BotTools;
   /** Connection ids this bot may use: `composio:<toolkit>` or `mcp:<serverId>`. */
   connections: string[];
@@ -127,6 +151,7 @@ export interface ModelOption {
 export interface AppStatus {
   mock: boolean;
   keys: { nebius: boolean; tavily: boolean; jev: boolean; browserbase: boolean; composio: boolean };
+  providers: ProviderStatus[];
   dataDir: string;
 }
 

@@ -10,7 +10,7 @@ import type { Bot, ChatMessage, ConversationId, Room } from "@/lib/shared/types"
 const g = globalThis as unknown as { __opencrewbotDb?: { url: string; schema?: number; client: Promise<Client> } };
 
 /** Bump when a table is added, so a hot-reloaded server re-runs the CREATE statements. */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 async function open(): Promise<Client> {
   const db = createClient({ url: APP_DB_URL });
@@ -31,6 +31,22 @@ async function open(): Promise<Client> {
         generation INTEGER NOT NULL DEFAULT 0,
         last_read_at TEXT
       )`,
+      `CREATE TABLE IF NOT EXISTS usage_events (
+        id TEXT PRIMARY KEY,
+        conversation_id TEXT,
+        run_id TEXT,
+        task_id TEXT,
+        bot_id TEXT,
+        model TEXT NOT NULL,
+        provider TEXT NOT NULL,
+        input_tokens INTEGER NOT NULL DEFAULT 0,
+        output_tokens INTEGER NOT NULL DEFAULT 0,
+        cost_usd REAL,
+        created_at TEXT NOT NULL
+      )`,
+      "CREATE INDEX IF NOT EXISTS usage_by_created ON usage_events (created_at)",
+      "CREATE INDEX IF NOT EXISTS usage_by_run ON usage_events (run_id)",
+      "CREATE INDEX IF NOT EXISTS usage_by_bot ON usage_events (bot_id)",
     ],
     "write",
   );
@@ -193,4 +209,96 @@ export async function bumpGeneration(conversationId: ConversationId): Promise<nu
     args: [conversationId],
   });
   return conversationGeneration(conversationId);
+}
+
+// ── usage events (token + cost tracking per message/bot/run/task) ───────
+
+export interface UsageEvent {
+  id: string;
+  conversationId?: string;
+  runId?: string;
+  taskId?: string;
+  botId?: string;
+  model: string;
+  provider: string;
+  inputTokens: number;
+  outputTokens: number;
+  costUsd: number | null;
+  createdAt: string;
+}
+
+export async function saveUsageEvent(event: UsageEvent): Promise<void> {
+  await (await db()).execute({
+    sql: `INSERT INTO usage_events (id, conversation_id, run_id, task_id, bot_id, model, provider, input_tokens, output_tokens, cost_usd, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [
+      event.id,
+      event.conversationId ?? null,
+      event.runId ?? null,
+      event.taskId ?? null,
+      event.botId ?? null,
+      event.model,
+      event.provider,
+      event.inputTokens,
+      event.outputTokens,
+      event.costUsd,
+      event.createdAt,
+    ],
+  });
+}
+
+export interface UsageSummary {
+  inputTokens: number;
+  outputTokens: number;
+  costUsd: number;
+  byProvider: Array<{ provider: string; inputTokens: number; outputTokens: number; costUsd: number }>;
+  byBot: Array<{ botId: string; inputTokens: number; outputTokens: number; costUsd: number }>;
+  byRun: Array<{ runId: string; inputTokens: number; outputTokens: number; costUsd: number }>;
+}
+
+/** Roll grouped rows into JS objects. `sqlKey` is the aliased SQL column, `jsKey` the output field. */
+function roll(rows: Array<Record<string, unknown>>, sqlKey: string, jsKey: string): Array<{ [k: string]: string | number }> {
+  return rows.map((r) => ({
+    [jsKey]: String(r[sqlKey]),
+    inputTokens: Number(r.input_tokens ?? 0),
+    outputTokens: Number(r.output_tokens ?? 0),
+    costUsd: Math.round(Number(r.cost ?? 0) * 1e6) / 1e6,
+  }));
+}
+
+/** Token and cost rollups. One dimension of `group` may be null (whole-app view). */
+export async function usageSummary(since?: string): Promise<UsageSummary> {
+  const client = await db();
+  const where = since ? "WHERE created_at >= ?" : "";
+  const args = since ? [since] : [];
+  const totals = await client.execute({
+    sql: `SELECT COALESCE(SUM(input_tokens),0) AS input_tokens, COALESCE(SUM(output_tokens),0) AS output_tokens,
+                 COALESCE(SUM(cost_usd),0) AS cost FROM usage_events ${where}`,
+    args,
+  });
+  const byProvider = await client.execute({
+    sql: `SELECT provider, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens, SUM(cost_usd) AS cost
+          FROM usage_events ${where} GROUP BY provider ORDER BY cost DESC`,
+    args,
+  });
+  const byBot = await client.execute({
+    sql: `SELECT bot_id, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens, SUM(cost_usd) AS cost
+          FROM usage_events ${where} GROUP BY bot_id ORDER BY cost DESC`,
+    args,
+  });
+  const byRun = await client.execute({
+    sql: `SELECT run_id, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens, SUM(cost_usd) AS cost
+          FROM usage_events ${where ? `${where} AND run_id IS NOT NULL` : "WHERE run_id IS NOT NULL"} GROUP BY run_id ORDER BY created_at DESC LIMIT 100`,
+    args,
+  });
+  const t = totals.rows[0] ?? {};
+  const num = (v: unknown) => Number(v ?? 0);
+  return {
+    inputTokens: num(t.input_tokens),
+    outputTokens: num(t.output_tokens),
+    costUsd: Math.round(num(t.cost) * 1e6) / 1e6,
+    byProvider: roll(byProvider.rows as Array<Record<string, unknown>>, "provider", "provider") as UsageSummary["byProvider"],
+    byBot: roll(byBot.rows as Array<Record<string, unknown>>, "bot_id", "botId") as UsageSummary["byBot"],
+    byRun: roll(byRun.rows as Array<Record<string, unknown>>, "run_id", "runId") as UsageSummary["byRun"],
+  };
 }

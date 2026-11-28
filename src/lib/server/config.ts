@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, renameSync } from "node:fs";
 import { resolve } from "node:path";
-import type { AppStatus } from "@/lib/shared/types";
+import type { AppStatus, ProviderStatus } from "@/lib/shared/types";
 
 // The data folder is chosen at runtime, so keep the bundler from tracing it.
 export const DATA_DIR = resolve(/*turbopackIgnore: true*/ process.env.OPENCREWBOT_DATA_DIR || "./data");
@@ -24,15 +24,65 @@ export const keys = {
   jev: () => Boolean(process.env.TYPESAFE_API_KEY),
   browserbase: () => Boolean(process.env.BROWSERBASE_API_KEY),
   composio: () => Boolean(process.env.COMPOSIO_API_KEY),
+  github: () => Boolean(process.env.GITHUB_TOKEN),
+  notion: () => Boolean(process.env.NOTION_TOKEN),
+  slack: () => Boolean(process.env.SLACK_BOT_TOKEN),
 };
 
-/** Without a Nebius key, bots run on a scripted local model so the UI still works. */
-export const isMock = () => !keys.nebius();
+/** True when MOCK_MODE=true forces mock output even with keys set (PRD §5). */
+export const forceMock = () => process.env.MOCK_MODE === "true";
+
+/** Without any configured model provider, bots run on a scripted local model so the UI still works. */
+export const isMock = () => forceMock() || !modelProviderKeys().some((k) => k());
+
+/** Env keys that make at least one real model provider available. */
+export function modelProviderKeys(): Array<() => boolean> {
+  return [
+    () => keys.nebius(),
+    () => Boolean(process.env.ANTHROPIC_API_KEY),
+    () => Boolean(process.env.GOOGLE_API_KEY),
+    () => Boolean(process.env.OPENAI_API_KEY),
+    () => Boolean(process.env.OPENAI_COMPATIBLE_API_KEY) && Boolean(process.env.OPENAI_COMPATIBLE_BASE_URL),
+    // Ollama and friends usually need no key, so the base URL alone counts.
+    () => Boolean(process.env.LOCAL_MODEL_BASE_URL),
+  ];
+}
 
 export function appStatus(): AppStatus {
   return {
     mock: isMock(),
     keys: { nebius: keys.nebius(), tavily: keys.tavily(), jev: keys.jev(), browserbase: keys.browserbase(), composio: keys.composio() },
+    providers: providerStatuses(),
     dataDir: DATA_DIR,
   };
+}
+
+function providerStatuses(): ProviderStatus[] {
+  return [
+    { id: "nebius", label: "Nebius Token Factory", kind: "registry", configured: keys.nebius(), envKeys: ["NEBIUS_API_KEY"] },
+    {
+      id: "anthropic",
+      label: "Anthropic",
+      kind: "registry",
+      configured: Boolean(process.env.ANTHROPIC_API_KEY),
+      envKeys: ["ANTHROPIC_API_KEY"],
+    },
+    { id: "google", label: "Google", kind: "registry", configured: Boolean(process.env.GOOGLE_API_KEY), envKeys: ["GOOGLE_API_KEY"] },
+    { id: "openai", label: "OpenAI", kind: "registry", configured: Boolean(process.env.OPENAI_API_KEY), envKeys: ["OPENAI_API_KEY"] },
+    {
+      id: "openai-compatible",
+      label: "OpenAI-compatible API",
+      kind: "openai-compatible",
+      configured: Boolean(process.env.OPENAI_COMPATIBLE_BASE_URL),
+      envKeys: ["OPENAI_COMPATIBLE_BASE_URL", "OPENAI_COMPATIBLE_API_KEY (optional)"],
+    },
+    {
+      id: "local",
+      label: "Local models (Ollama and friends)",
+      kind: "openai-compatible",
+      configured: Boolean(process.env.LOCAL_MODEL_BASE_URL),
+      envKeys: ["LOCAL_MODEL_BASE_URL", "LOCAL_MODEL_API_KEY (optional)"],
+    },
+    { id: "mock", label: "Mock model", kind: "mock", configured: true, envKeys: [], note: "Scripted model; no external calls" },
+  ];
 }

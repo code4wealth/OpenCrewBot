@@ -10,9 +10,10 @@ import { Memory } from "@mastra/memory";
 import { randomUUID } from "node:crypto";
 import type { Bot, ChatMessage, ConversationId, Part, RouteNote } from "@/lib/shared/types";
 import { MASTRA_DB_URL, OWNER_ID, isMock } from "./config";
-import { conversationGeneration, getBot, saveMessage } from "./db";
+import { conversationGeneration, getBot, saveMessage, saveUsageEvent } from "./db";
 import { publish } from "./bus";
-import { costUsd, findModel } from "./models";
+import { costUsd, costUsdFor, findModel } from "./models";
+import { modelChain, parseModelRef } from "./model-router";
 import { createMockModel } from "./mock-model";
 import { announceLiveView, createSession, releaseSession } from "./browserbase";
 import { buildConnectorTools, connectionsVersion } from "./connectors";
@@ -102,7 +103,9 @@ async function buildRuntime(bot: Bot): Promise<BotRuntime> {
     id: `bot-${bot.id}`,
     name: bot.name,
     instructions: () => systemPrompt(holder.bot, capabilities, builtIn.instructions),
-    model: isMock() ? createMockModel(bot.name) : () => `nebius/${holder.bot.model}`,
+    // The chain is built from the latest bot on every call, so a model (or
+    // fallback) switch applies to the next reply without dropping sessions.
+    model: isMock() ? createMockModel(bot.name) : () => modelChain(holder.bot.modelConfig, holder.bot.model),
     tools: { ...connectors.tools, ...builtIn.tools },
     memory,
   });
@@ -207,8 +210,12 @@ class TurnFolder {
   private resolveDone!: (m: ChatMessage) => void;
   readonly done = new Promise<ChatMessage>((r) => (this.resolveDone = r));
   finished = false;
+  private readonly runId?: string;
+  private readonly taskId?: string;
 
-  constructor(conversationId: ConversationId, bot: Bot, route?: RouteNote) {
+  constructor(conversationId: ConversationId, bot: Bot, route?: RouteNote, runId?: string, taskId?: string) {
+    this.runId = runId;
+    this.taskId = taskId;
     this.message = {
       id: randomUUID(),
       conversationId,
@@ -217,7 +224,7 @@ class TurnFolder {
       createdAt: new Date().toISOString(),
       status: "streaming",
       parts: [],
-      model: isMock() ? "mock" : bot.model,
+      model: isMock() ? "mock" : (bot.modelConfig?.primary || bot.model),
       route,
     };
   }
@@ -344,8 +351,25 @@ class TurnFolder {
       }
     }
     if (this.message.model !== "mock") {
-      const model = await findModel(this.message.model ?? "");
-      this.message.usage = { input: this.input, output: this.output, costUsd: costUsd(model, this.input, this.output) };
+      const ref = this.message.model ?? "";
+      const model = await findModel(ref);
+      const catalogCost = costUsd(model, this.input, this.output);
+      const cost = catalogCost ?? costUsdFor(ref, this.input, this.output);
+      this.message.usage = { input: this.input, output: this.output, costUsd: cost };
+      // Durable rollup row for per-task / per-run / per-provider cost reports.
+      await saveUsageEvent({
+        id: this.message.id,
+        conversationId: this.message.conversationId,
+        runId: this.runId,
+        taskId: this.taskId,
+        botId: this.message.botId,
+        model: ref,
+        provider: parseModelRef(ref)?.provider ?? "unknown",
+        inputTokens: this.input,
+        outputTokens: this.output,
+        costUsd: cost,
+        createdAt: new Date().toISOString(),
+      }).catch(() => {});
     } else {
       this.message.usage = { input: this.input, output: this.output, costUsd: null };
     }
@@ -363,6 +387,9 @@ export interface TurnRequest {
   /** What the bot receives: the person's words, or a room's catch-up text. */
   content: string;
   route?: RouteNote;
+  /** Set when this turn belongs to an orchestrated run/task, for cost rollups. */
+  runId?: string;
+  taskId?: string;
 }
 
 /** Queue one turn for one bot in one conversation and resolve with its reply,
@@ -381,10 +408,10 @@ export function runTurn(request: TurnRequest): Promise<ChatMessage | null> {
   return next;
 }
 
-async function executeTurn({ bot, conversationId, content, route }: TurnRequest): Promise<ChatMessage> {
+async function executeTurn({ bot, conversationId, content, route, runId, taskId }: TurnRequest): Promise<ChatMessage> {
   const latest = (await getBot(bot.id)) ?? bot;
   const k = key(conversationId, latest.id);
-  const folder = new TurnFolder(conversationId, latest, route);
+  const folder = new TurnFolder(conversationId, latest, route, runId, taskId);
   setRunning(conversationId, latest.id, true);
   state.folders.set(k, folder);
   await saveMessage(folder.message);
