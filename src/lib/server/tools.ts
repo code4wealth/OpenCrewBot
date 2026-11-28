@@ -128,6 +128,12 @@ export function toolCategory(toolName: string): ToolCategory | null {
   // analyze_data only reads uploads and writes inside data/charts — no
   // external side effects, so it flows like a read.
   if (["web_search", "read_page", "crawl_site", "ask_user", CODE_MODE_TOOL, "analyze_data"].includes(toolName)) return "read";
+  // Direct integrations (GitHub, Notion, Slack): lookups flow, writes ask.
+  if (/^(github|notion|slack)_/.test(toolName)) {
+    return /^(github_get_repo|github_list_issues|github_read_file|notion_search|notion_read_page|slack_list_channels)$/.test(toolName)
+      ? "read"
+      : "execute";
+  }
   // Composio: looking up actions is free; running them ("multi execute", the remote workbench) asks.
   if (toolName.startsWith("COMPOSIO_")) {
     return /SEARCH_TOOLS|GET_TOOL_SCHEMAS|MANAGE_CONNECTIONS/.test(toolName) ? "read" : "mcp";

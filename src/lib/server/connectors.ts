@@ -6,6 +6,7 @@ import { composioTools } from "./composio";
 import { getSetting, setSetting } from "./db";
 import { publish } from "./bus";
 import { listServers, mcpTools } from "./mcp-servers";
+import { directToolsFor } from "./integrations";
 import { keys } from "./config";
 
 const VERSION_KEY = "connections.version";
@@ -38,6 +39,12 @@ export async function buildConnectorTools(bot: Bot, clientId: string): Promise<C
   const tools: ToolsInput = {};
   const capabilities: string[] = [];
   let close = async () => {};
+
+  // Direct REST integrations (GitHub, Notion, Slack) — real API calls with
+  // env tokens, audited like every other external tool.
+  const direct = directToolsFor(bot.connections);
+  Object.assign(tools, direct.tools);
+  capabilities.push(...direct.capabilities);
 
   if (composioSlugs.length && keys.composio()) {
     try {
