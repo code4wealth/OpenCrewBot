@@ -57,6 +57,8 @@ export interface Bot {
   approval: PermissionLevel;
   /** Tool name prefixes that skip the ask in `controlled` mode. Empty: sensitive tools ask. */
   allowList?: string[];
+  /** Set when this bot is hot-loaded from an /agents spec file (module B). */
+  agentSpecPath?: string;
   pinned: boolean;
   createdAt: string;
 }

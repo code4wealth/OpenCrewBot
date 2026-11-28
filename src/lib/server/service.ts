@@ -23,6 +23,9 @@ export function boot(): Promise<void> {
   g.__opencrewbotBoot ??= (async () => {
     await sweepInterrupted();
     await seed();
+    // Hot-load agent spec files (module B) — file edits apply on restart.
+    const { syncAgentFiles } = await import("./agent-factory");
+    await syncAgentFiles();
     // Execution engine recovery + orchestrator executor registration (modules A/D).
     const { bootOrchestrator } = await import("./orchestrator");
     await bootOrchestrator();

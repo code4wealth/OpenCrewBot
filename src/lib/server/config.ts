@@ -6,6 +6,9 @@ import type { AppStatus, ProviderStatus } from "@/lib/shared/types";
 export const DATA_DIR = resolve(/*turbopackIgnore: true*/ process.env.OPENCREWBOT_DATA_DIR || "./data");
 export const WORKSPACES_DIR = resolve(DATA_DIR, "workspaces");
 mkdirSync(WORKSPACES_DIR, { recursive: true });
+// Agent spec files (module B) and memory files (module E) live outside data/
+// so a fresh checkout ships with the seed roster.
+export const AGENTS_DIR = resolve(process.env.OPENCREWBOT_AGENTS_DIR || "./agents");
 
 // The app was called CrewRoom before; carry an existing database over once.
 const APP_DB_PATH = resolve(DATA_DIR, "opencrewbot.db");
