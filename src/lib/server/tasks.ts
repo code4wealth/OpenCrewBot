@@ -10,7 +10,7 @@ import { publish } from "./bus";
 
 const MAX_PARALLEL = Math.max(1, Number(process.env.OPENCREWBOT_MAX_PARALLEL_TASKS || 4));
 const DEFAULT_MAX_RETRIES = 2;
-const DEFAULT_TIMEOUT_MS = 5 * 60_000;
+const DEFAULT_TIMEOUT_MS = 10 * 60_000;
 const BACKOFF_BASE_MS = 500;
 const BACKOFF_CAP_MS = 10_000;
 const POLL_MS = 300;
@@ -336,9 +336,13 @@ async function drive(runId: string): Promise<RunRecord | null> {
       const blocked = tasks.some(
         (t) => t.status === "running" || (t.status === "waiting_approval" && t.needsApproval),
       );
-      const retriable = tasks.some((t) => t.status === "pending");
-      if (!blocked && !retriable) {
-        // Nothing can move: dependencies point at tasks that failed/were cancelled.
+      // Pending tasks whose deps are already satisfied are waiting on their
+      // retry backoff — give them time. Pending tasks whose deps have failed
+      // terminally can never run: cancel them, or the driver polls forever.
+      const backoffPending = tasks.some(
+        (t) => t.status === "pending" && (t.approval?.granted || !t.needsApproval) && depsSatisfied(t, tasks),
+      );
+      if (!blocked && !backoffPending) {
         const stale = tasks.filter((t) => !isTerminal(t.status));
         for (const t of stale) {
           await patchTask(t.id, {
