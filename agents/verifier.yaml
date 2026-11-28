@@ -7,7 +7,7 @@ emoji: 🛡️
 color: "#ef4444"
 model:
   primary: google/gemini-3-flash-preview
-  fallback: [google/gemini-flash-lite-latest]
+  fallback: [google/gemini-flash-lite-latest, groq/openai/gpt-oss-120b]
 skills: [verification]
 tools:
   webSearch: true
