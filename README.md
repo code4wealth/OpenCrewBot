@@ -14,6 +14,12 @@ pnpm dev              # http://127.0.0.1:3000
 - **With keys** in `.env` (never committed): `GOOGLE_GENERATIVE_AI_API_KEY` (verified primary) or `NEBIUS_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `OPENAI_COMPATIBLE_*` / `LOCAL_MODEL_BASE_URL` for Ollama, `TAVILY_API_KEY` (better search), `GITHUB_TOKEN`, `NOTION_TOKEN` + `NOTION_PAGE_ID`, `SLACK_BOT_TOKEN`, `COMPOSIO_API_KEY`, `BROWSERBASE_API_KEY`. `MOCK_MODE=true` forces the mock model even with keys. **Per-agent models live in config** (`agents/*.yaml` → `model.primary`/`fallback`), not in code — verified against Google's models endpoint 2026-11-28 with `google/gemini-3-flash-preview` (fallback `gemini-flash-lite-latest`).
 - Tests: `pnpm test` (76 tests). Typecheck: `pnpm exec tsc --noEmit`. Lint: `pnpm lint`.
 
+## Screenshots
+
+| Task dashboard (plan + deliverable) | Approval centre | Memory manager | Integrations |
+|---|---|---|---|
+| ![Task dashboard](docs/screenshots/task-dashboard.png) | ![Approvals](docs/screenshots/approval-centre.png) | ![Memory](docs/screenshots/memory-manager.png) | ![Integrations](docs/screenshots/integrations.png) |
+
 ## Usage
 
 - **Chat** (existing app): talk to a bot, or put bots in a room and @mention.
