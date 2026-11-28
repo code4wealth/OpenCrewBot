@@ -331,6 +331,11 @@ async function drive(runId: string): Promise<RunRecord | null> {
         });
       }
     }
+    // Parking changed state; re-loop so the blocked check sees fresh statuses.
+    if (parking.length) {
+      await sleep(POLL_MS);
+      continue;
+    }
 
     if (runnable.length === 0) {
       const blocked = tasks.some(
