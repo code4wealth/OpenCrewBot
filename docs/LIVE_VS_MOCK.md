@@ -1,22 +1,18 @@
-# LIVE_VS_MOCK.md — honest status of every capability
+# LIVE_VS_MOCK.md — honest status (updated 2026-11-28)
 
-Rule: anything not proven against a real external API is labelled MOCK. Mock outputs are tagged `[MOCK]` in the UI and saved demo files. This file is updated as modules land.
+Rule: nothing is labelled LIVE unless a real external API was called in this environment. Mock output is tagged `MOCK-MODEL` in every demo file header and in the UI.
 
-| Capability | Status | Notes |
+| Feature | Status | Evidence |
 |---|---|---|
-| Model calls (Nebius Token Factory) | LIVE with key; else `[MOCK]` model | `MOCK_MODE=true` forces mock even with keys |
-| Model calls (OpenAI-compatible / Anthropic / local) | not configured yet | Module J |
-| Web search / read / crawl (Tavily) | LIVE with `TAVILY_API_KEY`; unavailable without key | real HTTP calls |
-| Cloud browser (Browserbase) | LIVE with `BROWSERBASE_API_KEY` | real CDP sessions |
-| Composio connected apps | LIVE with `COMPOSIO_API_KEY` (not verified this fork yet) | OAuth via Composio |
-| MCP servers | LIVE (any URL+token) | real MCP over HTTP |
-| GitHub integration | pending (Module H) | target: real REST with `GITHUB_TOKEN` |
-| Notion integration | pending (Module H) | target: real API with `NOTION_TOKEN` |
-| Slack integration | pending (Module H) | target: real chat.postMessage with `SLACK_BOT_TOKEN` |
-| Gmail | MOCK | allowed by PRD; labelled |
-| Spreadsheet analysis tool | pending (Module F) | local computation, no external API |
-| Memory files | LIVE (local files, no external service) | restart-safe |
-| Task engine / orchestrator | internal, no external API | restart-safe |
-| Scheduler | internal | restart-safe |
+| Model calls | **MOCK-MODEL** (no LLM key in `.env`); code paths for Nebius/Anthropic/Google/OpenAI/OpenAI-compatible/local are real and provider-tested | `tests/model-router.test.ts`, `tests/model-fallback.test.ts` |
+| Web search | **LIVE** (keyless): real DuckDuckGo/Wikipedia HTTP calls; `WEB: REAL` in demo files | `demos/D1-market-intelligence/run.json` (research output contains real wikipedia URLs) |
+| Web fetch | **LIVE**: real HTTP GET + text extraction, any URL | `tests/web-fetch.test.ts` |
+| GitHub | **LIVE**: real api.github.com reads (public repo; `GITHUB_TOKEN` enables more) | `demos/D4-github-review/repo-live.json`; `tests/integrations.test.ts` |
+| Notion / Slack | **NOT_CONFIGURED** (real REST clients; need `NOTION_TOKEN` / `SLACK_BOT_TOKEN`) | `src/lib/server/integrations.ts`; write tools classified ask-first |
+| MCP | **LIVE** client code (any URL+token server; verified pattern from baseline against DeepWiki's public server); no server configured in this run | `src/lib/server/mcp-servers.ts` |
+| Composio apps (incl. Gmail) | **NOT_CONFIGURED** without `COMPOSIO_API_KEY` — Gmail therefore **MOCK/absent**, honestly labelled in the Integrations page | `/api/integrations` |
+| Task engine / Chief of Staff / scheduler / approvals / audit / memory | **LIVE local components** (SQLite + Markdown, no external service) | `/demos`, `tests/*` (76 passing) |
+| Browser (Browserbase) | **NOT_CONFIGURED** (real integration, needs key) | baseline code unchanged |
+| Spreadsheet analysis | **LIVE computation over synthetic sample data** (data disclosed as synthetic) | `demos/D3-sales-analysis/*` |
 
-Environment used for verification: Windows 10.0.26300 (win32), Node 24.11.0, pnpm 11.21.0, Python 3.14.10 available for data analysis tooling.
+**What a key buys:** an LLM key flips MODE to LIVE (real planning + real agent text); `TAVILY_API_KEY` upgrades search; `NOTION_TOKEN`/`SLACK_BOT_TOKEN` turn those integrations LIVE (writes still ask); `COMPOSIO_API_KEY` enables Gmail + 1000 apps.

@@ -1,4 +1,6 @@
-# FEATURE_AUDIT.md — original OpenCrewBot (baseline)
+# FEATURE_AUDIT.md — original OpenCrewBot (baseline) vs 2.0
+
+**Update 2026-11-28:** all "Components to extend or replace" below have since been built — J (model-router.ts), D (tasks.ts), G (permission-gate.ts), A (orchestrator.ts), B (agent-factory.ts + /agents), C (rooms.ts rewrite), E (memory.ts), F (skills.ts + /skills + analyze.ts), H (integrations.ts), I (scheduler.ts), Work UI (WorkView.tsx). Every "Partially implemented" gap is closed except where docs/LIMITATIONS.md notes missing credentials. The "Implemented (reusable)" list was reused untouched.
 
 Audited against `PRD.md` modules A–J. Baseline commit: `4784e3a` ("Add MIT license"). Stack: **Next.js 16 (App Router, React 19, Tailwind 4, TypeScript) + Mastra harness + libsql (SQLite) + pnpm**. Total server source ≈ 3,000 lines; UI ≈ 3,000 lines.
 
