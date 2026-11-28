@@ -6,18 +6,11 @@
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
 import type { ToolsInput } from "@mastra/core/agent";
+import type { IntegrationStatus } from "@/lib/shared/types";
+
+export type { IntegrationStatus };
 
 // ── status registry (FR-H2) ─────────────────────────────────────────────
-
-export interface IntegrationStatus {
-  id: "github" | "notion" | "slack" | "mcp" | "composio" | "gmail";
-  label: string;
-  /** LIVE: real API calls with a configured token. NOT_CONFIGURED: real code, no token. MOCK: scripted output. */
-  status: "LIVE" | "NOT_CONFIGURED" | "MOCK";
-  envKeys: string[];
-  /** What the integration can do once configured. */
-  abilities: string[];
-}
 
 export function integrationStatuses(): IntegrationStatus[] {
   const github = Boolean(process.env.GITHUB_TOKEN);

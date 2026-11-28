@@ -229,6 +229,18 @@ export interface ConnectionOption {
   logo?: string;
 }
 
+// ── integrations (PRD module H) ─────────────────────────────────────────
+
+export interface IntegrationStatus {
+  id: "github" | "notion" | "slack" | "mcp" | "composio" | "gmail";
+  label: string;
+  /** LIVE: real API calls with a configured token. NOT_CONFIGURED: real code, no token. MOCK: scripted output. */
+  status: "LIVE" | "NOT_CONFIGURED" | "MOCK";
+  envKeys: string[];
+  /** What the integration can do once configured. */
+  abilities: string[];
+}
+
 // ── approvals (PRD module G) ────────────────────────────────────────────
 
 export type ApprovalStatus = "pending" | "approved" | "rejected" | "expired";

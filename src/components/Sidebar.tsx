@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { MoreHorizontal, PanelLeft, Pin, Plug, Plus, Search, Settings, X } from "lucide-react";
+import { ClipboardList, MoreHorizontal, PanelLeft, Pin, Plug, Plus, Search, Settings, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/client/api";
 import { timeLabel } from "@/lib/client/format";
@@ -174,7 +174,7 @@ function RowItem({ row }: { row: Row }) {
 
 /** Bottom bar: who powers the models, and the way to settings and keys. */
 function SidebarFooter() {
-  const { state, setPanel } = useApp();
+  const { state, setPanel, mainView, setMainView } = useApp();
   const status = state.status;
   const missing = status ? Object.values(status.keys).filter((on) => !on).length : 0;
   const settingsHint = status?.mock ? "Settings · mock mode until NEBIUS_API_KEY is set" : missing ? `Settings · ${missing} key${missing === 1 ? "" : "s"} not set` : "Settings";
@@ -190,7 +190,14 @@ function SidebarFooter() {
         <span className="shrink-0 text-[10px] font-semibold tracking-[0.08em] text-faint uppercase">Powered by</span>
         <NebiusLogo height={14} className="shrink-0" />
       </a>
-      <IconButton label="Connections" onClick={() => setPanel({ kind: "connections" })} className="ml-auto">
+      <IconButton
+        label="Work: runs, approvals, schedules and settings pages"
+        onClick={() => setMainView(mainView === "work" ? "chat" : "work")}
+        className={clsx(mainView === "work" && "bg-raised-2 text-ink")}
+      >
+        <ClipboardList size={18} />
+      </IconButton>
+      <IconButton label="Connections" onClick={() => setPanel({ kind: "connections" })}>
         <Plug size={18} />
       </IconButton>
       <IconButton label={settingsHint} onClick={() => setPanel({ kind: "settings" })} className="relative">

@@ -12,9 +12,13 @@ import { NewBotDrawer } from "./BotForms";
 import { NewRoomDrawer } from "./RoomForms";
 import { SettingsPanel } from "./SettingsPanel";
 import { ConnectionsPanel } from "./ConnectionsPanel";
+import { WorkView } from "./WorkView";
 
 /** Modal sheets. Editing an existing bot or room happens in the inspector instead. */
 export type Panel = { kind: "new-bot" } | { kind: "new-room" } | { kind: "settings" } | { kind: "connections" } | null;
+
+/** Chat is the default main view; "work" shows the run dashboard pages. */
+export type MainView = "chat" | "work";
 
 /** Bots use details/memory/browser; rooms use members/settings. */
 export type InspectorTab = "details" | "memory" | "browser" | "members" | "settings";
@@ -34,6 +38,8 @@ interface AppContext {
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
   toast: (message: string) => void;
+  mainView: MainView;
+  setMainView: (view: MainView) => void;
 }
 
 const Ctx = createContext<AppContext | null>(null);
@@ -69,6 +75,12 @@ export function OpenCrewBotApp() {
   const [inspector, setInspectorState] = useState<InspectorState>({ open: false, tab: "details" });
   const [sidebarOpen, setSidebarState] = useState(true);
   const [toastText, setToastText] = useState<string | null>(null);
+  const [mainView, setMainViewState] = useState<MainView>("chat");
+
+  const setMainView = useCallback((view: MainView) => {
+    setMainViewState(view);
+    remember("opencrewbot:view", view);
+  }, []);
   const activeRef = useRef<ConversationId | null>(null);
   useEffect(() => {
     activeRef.current = state.active;
@@ -79,6 +91,7 @@ export function OpenCrewBotApp() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from localStorage
     setInspectorState({ open: isWide() && recall("opencrewbot:inspector", true), tab: "details" });
     setSidebarState(recall("opencrewbot:sidebar", true));
+    setMainViewState(recall<MainView>("opencrewbot:view", "chat"));
   }, []);
 
   const setInspector = useCallback((next: InspectorState) => {
@@ -189,8 +202,8 @@ export function OpenCrewBotApp() {
   }, [state.active, activeUnreadMarker]);
 
   const value = useMemo(
-    () => ({ state, dispatch, open, refresh, setPanel, inspector, setInspector, sidebarOpen, setSidebarOpen, toast }),
-    [state, open, refresh, inspector, setInspector, sidebarOpen, setSidebarOpen, toast],
+    () => ({ state, dispatch, open, refresh, setPanel, inspector, setInspector, sidebarOpen, setSidebarOpen, toast, mainView, setMainView }),
+    [state, open, refresh, inspector, setInspector, sidebarOpen, setSidebarOpen, toast, mainView, setMainView],
   );
   const showInspector = inspector.open && Boolean(state.active);
 
@@ -206,8 +219,8 @@ export function OpenCrewBotApp() {
         >
           <Sidebar />
         </div>
-        <main className={clsx("relative h-full min-w-0 flex-1", state.active ? "flex" : "hidden md:flex")}>
-          <ChatView />
+        <main className={clsx("relative h-full min-w-0 flex-1", state.active || mainView === "work" ? "flex" : "hidden md:flex")}>
+          {mainView === "work" ? <WorkView /> : <ChatView />}
         </main>
         {showInspector && (
           <>
