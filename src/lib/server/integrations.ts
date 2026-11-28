@@ -138,6 +138,12 @@ export function githubTools(): ToolsInput {
 export const NOTION_API = "https://api.notion.com/v1";
 const NOTION_VERSION = "2022-06-28";
 
+function notionToken(): string {
+  const token = process.env.NOTION_TOKEN ?? "";
+  if (!token) throw new Error("Set NOTION_TOKEN in .env to use Notion.");
+  return token;
+}
+
 async function notionApi<T>(path: string, token: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${NOTION_API}${path}`, {
     ...init,
@@ -196,10 +202,7 @@ export function notionTools(): ToolsInput {
       id: "notion_read_page",
       description: "Read a Notion page's text content by page id.",
       inputSchema: z.object({ page_id: z.string().min(1) }),
-      execute: async ({ page_id }) => {
-        const data = await notionApi<{ results: Array<{ type: string; [k: string]: unknown }> }>(`/blocks/${page_id}/children?page_size=100`, token);
-        return { page_id, text: notionPageText(data.results) || "(empty page)" };
-      },
+      execute: async ({ page_id }) => notionReadPage(page_id),
     }),
     notion_create_comment: createTool({
       id: "notion_create_comment",
@@ -214,6 +217,47 @@ export function notionTools(): ToolsInput {
       },
     }),
   };
+}
+
+// ── direct Notion demo path (gate + audit, used by /api/integrations) ───
+
+export interface NotionPageSnapshot {
+  pageId: string;
+  title: string;
+  url?: string;
+  blocks: number;
+  text: string;
+}
+
+/** Read a page (read-only: gate allows, audit records). */
+export async function notionReadPage(pageId: string): Promise<NotionPageSnapshot> {
+  const token = notionToken();
+  const page = await notionApi<{ url?: string; properties?: Record<string, { title?: Array<{ plain_text?: string }>; Name?: Array<{ plain_text?: string }> }> }>(
+    `/pages/${pageId}`,
+    token,
+  );
+  const children = await notionApi<{ results: Array<{ type: string; [k: string]: unknown }> }>(`/blocks/${pageId}/children?page_size=100`, token);
+  return {
+    pageId,
+    title:
+      Object.values(page.properties ?? {})
+        .flatMap((p) => p.title ?? [])
+        .map((t) => t.plain_text)
+        .join("") || "(untitled)",
+    url: page.url,
+    blocks: children.results.length,
+    text: notionPageText(children.results).slice(0, 4000),
+  };
+}
+
+/** Append one paragraph block (sensitive: callers must pass the gate first). */
+export async function notionAppendTextBlock(pageId: string, text: string): Promise<{ blockId: string }> {
+  const token = notionToken();
+  const data = await notionApi<{ results?: Array<{ id: string }>; id?: string }>(`/blocks/${pageId}/children`, token, {
+    method: "PATCH",
+    body: JSON.stringify({ children: [{ object: "block", type: "paragraph", paragraph: { rich_text: [{ type: "text", text: { content: text.slice(0, 1900) } }] } }] }),
+  });
+  return { blockId: data.results?.[0]?.id ?? data.id ?? "unknown" };
 }
 
 export const SLACK_API = "https://slack.com/api";
