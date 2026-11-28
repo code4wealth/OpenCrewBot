@@ -14,6 +14,19 @@ export function workspaceDir(botId: string): string {
   return dir;
 }
 
+// ── room shared memory (module C/E): one file per room, read every run ──
+
+export function roomMemoryPath(roomId: string): string {
+  const dir = join(WORKSPACES_DIR, "rooms");
+  mkdirSync(dir, { recursive: true });
+  return join(dir, `${roomId.replace(/[^a-zA-Z0-9_-]/g, "")}.md`);
+}
+
+export function readRoomMemory(roomId: string): string {
+  const path = roomMemoryPath(roomId);
+  return existsSync(path) ? readFileSync(path, "utf8").trim() : "";
+}
+
 export function memoryPath(botId: string): string {
   return join(workspaceDir(botId), "MEMORY.md");
 }

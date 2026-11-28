@@ -67,6 +67,16 @@ export type BotInput = Omit<Bot, "id" | "createdAt" | "handle" | "connections"> 
 
 export type RoomResponder = "auto" | "lead" | "everyone";
 
+/** Collaboration loop limits (PRD FR-C3). */
+export interface RoomLimits {
+  /** How many bot-to-bot hand-offs deep one person message can go. */
+  maxDepth: number;
+  /** Max bot replies per person message before the room stops and asks. */
+  maxTurns: number;
+  /** Spend cap for one room run in USD (0 = no cap). */
+  budgetUsd: number;
+}
+
 export interface Room {
   id: string;
   name: string;
@@ -75,6 +85,9 @@ export interface Room {
   memberIds: string[];
   leadId: string | null;
   responder: RoomResponder;
+  /** Sequential (one bot at a time) or parallel (responders run together). */
+  mode?: "sequential" | "parallel";
+  limits?: RoomLimits;
   pinned: boolean;
   createdAt: string;
 }
@@ -131,6 +144,12 @@ export interface ChatMessage {
   usage?: { input: number; output: number; costUsd: number | null };
   route?: RouteNote;
   error?: string;
+  /** Collaboration typing (PRD FR-C2), recorded by the room runner. */
+  collab?: {
+    type: "delegate" | "question" | "share" | "challenge" | "verify_request" | "result";
+    /** Bot-to-bot hand-off depth for delegate messages. */
+    depth?: number;
+  };
 }
 
 export interface ConversationSummary {

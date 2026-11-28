@@ -395,6 +395,8 @@ export interface TurnRequest {
   /** What the bot receives: the person's words, or a room's catch-up text. */
   content: string;
   route?: RouteNote;
+  /** Collaboration typing for room hand-offs (module C). */
+  collab?: ChatMessage["collab"];
   /** Set when this turn belongs to an orchestrated run/task, for cost rollups. */
   runId?: string;
   taskId?: string;
@@ -416,10 +418,11 @@ export function runTurn(request: TurnRequest): Promise<ChatMessage | null> {
   return next;
 }
 
-async function executeTurn({ bot, conversationId, content, route, runId, taskId }: TurnRequest): Promise<ChatMessage> {
+async function executeTurn({ bot, conversationId, content, route, collab, runId, taskId }: TurnRequest): Promise<ChatMessage> {
   const latest = (await getBot(bot.id)) ?? bot;
   const k = key(conversationId, latest.id);
   const folder = new TurnFolder(conversationId, latest, route, runId, taskId);
+  if (collab) folder.message.collab = collab;
   setRunning(conversationId, latest.id, true);
   state.folders.set(k, folder);
   await saveMessage(folder.message);

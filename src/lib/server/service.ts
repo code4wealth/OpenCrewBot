@@ -48,9 +48,89 @@ async function sweepInterrupted() {
 }
 
 const SEED_MARKER = join(DATA_DIR, ".seeded");
+/** Bumped when the preset roster changes: existing installs get the new seeds too. */
+const SEED_VERSION = "2";
+const SEED_VERSION_KEY = "seed.version";
 
 async function seed() {
-  if (existsSync(SEED_MARKER)) return;
+  const seededVersion = await store.getSetting<string>(SEED_VERSION_KEY);
+  if (seededVersion === SEED_VERSION) return;
+
+  const { syncAgentFiles } = await import("./agent-factory");
+  await syncAgentFiles();
+  await seedPresetRooms();
+
+  if (!existsSync(SEED_MARKER)) {
+    await seedClassicCrew();
+    writeFileSync(SEED_MARKER, new Date().toISOString());
+  }
+  await store.setSetting(SEED_VERSION_KEY, SEED_VERSION);
+}
+
+/** The four preset rooms from AGENTS.md part C, plus the original Studio. */
+async function seedPresetRooms() {
+  const bots = await store.listBots();
+  const byHandle = (handle: string) => bots.find((b) => b.handle === handle);
+  const chief = byHandle("chief-of-staff");
+  const researcher = byHandle("market-researcher");
+  const analyst = byHandle("data-analyst");
+  const strategist = byHandle("marketing-strategist");
+  const writer = byHandle("content-writer");
+  const developer = byHandle("developer");
+  const verifier = byHandle("verifier");
+  const operations = byHandle("operations");
+  const presets: Array<{ name: string; topic: string; emoji: string; members: (Bot | undefined)[]; lead?: Bot | undefined }> = [
+    {
+      name: "Market Intelligence Room",
+      topic: "Competitors, pricing and market moves",
+      emoji: "🔎",
+      members: [chief, researcher, verifier, strategist],
+      lead: chief,
+    },
+    {
+      name: "Campaign Studio",
+      topic: "Campaigns, content and calendars",
+      emoji: "🎬",
+      members: [chief, strategist, writer, verifier],
+      lead: chief,
+    },
+    {
+      name: "Business Analysis Room",
+      topic: "Numbers, KPIs and forecasts",
+      emoji: "📊",
+      members: [chief, analyst, strategist, verifier],
+      lead: chief,
+    },
+    {
+      name: "Dev Team Room",
+      topic: "Repositories, code review and operations",
+      emoji: "💻",
+      members: [chief, developer, verifier, operations],
+      lead: chief,
+    },
+  ];
+  const existing = await store.listRooms();
+  for (const preset of presets) {
+    const memberIds = preset.members.map((b) => b?.id).filter((id): id is string => Boolean(id));
+    if (memberIds.length < 2) continue; // agents missing (fresh dir?) — skip until seeded
+    if (existing.some((r) => r.name === preset.name)) continue;
+    await createRoom({
+      name: preset.name,
+      topic: preset.topic,
+      emoji: preset.emoji,
+      memberIds,
+      leadId: preset.lead?.id ?? memberIds[0],
+      responder: "auto",
+      mode: "sequential",
+      limits: { maxDepth: 3, maxTurns: 30, budgetUsd: 0 },
+      pinned: false,
+    });
+  }
+  publish({ type: "rooms-changed" });
+}
+
+/** The original Scout/Quill/Atlas crew, kept for existing installs and demos. */
+async function seedClassicCrew() {
   const tools = { webSearch: true, memory: true, codeMode: false, browser: false, askUser: true };
   const scout = await createBot({
     name: "Scout",
