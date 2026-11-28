@@ -1,7 +1,7 @@
 # SUBMISSION.md — OpenCrewBot 2.0 (Edxso Assignment 3)
 
 - **Repo:** https://github.com/code4wealth/OpenCrewBot (branch `main`, tag `baseline` at the fork point)
-- **Video:** VIDEO_URL_HERE *(placeholder — record with `docs/VIDEO_CHECKLIST.md`)*
+- **Video:** [docs/demo-video.mp4](docs/demo-video.mp4) — 10-minute screen recording (task dashboard, live plan, approvals + Notion reject, crash recovery, memory edit, integrations, schedule history). Recorded with `docs/VIDEO_CHECKLIST.md`.
 - **Live URL:** not deployed; local run only (single-owner app, loopback-bound by design).
 
 ## Tested environment
