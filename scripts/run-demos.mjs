@@ -12,7 +12,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "demos");
 mkdirSync(OUT, { recursive: true });
 
-const MODE_LABEL = "MODE: MOCK-MODEL (no LLM key configured — agent text comes from the scripted mock model). WEB: REAL — web_search hits DuckDuckGo/Wikipedia APIs and web_fetch reads real pages; GitHub reads hit api.github.com; storage, task engine, permission gate, memory and scheduler are real local components. Nothing here pretends to be a live LLM.";
+// MODE is computed from the live app: MOCK-MODEL only when the app reports mock mode.
+const status = await fetch(`${BASE}/api/bootstrap`).then((r) => r.json()).then((d) => d.status).catch(() => null);
+const MODE = status?.mock ? "MOCK-MODEL" : "LIVE";
+const MODE_LABEL = `MODE: ${MODE} — ${MODE === "LIVE" ? "real LLM calls (tokens recorded in usage)" : "scripted mock model (no LLM key)"}. WEB: REAL — web_search (DuckDuckGo/Wikipedia), web_fetch, GitHub API, Notion and MCP are real; storage, task engine, permission gate, memory and scheduler are real local components.`;
 const runHeader = (mode, web) => `MODE: ${mode}
 WEB: ${web}
 
@@ -51,7 +54,7 @@ function save(name, content) {
 async function runToFiles(runId, label) {
   const { run, tasks } = await waitRun(runId);
   save(`${label}/run.json`, {
-    header: runHeader("MOCK-MODEL", "REAL"),
+    header: runHeader(MODE, "REAL"),
     label,
     modelMode: MODE_LABEL,
     instruction: run.instruction,
@@ -203,35 +206,37 @@ async function d6() {
 
 // ── D7: rejected approval never executes ───────────────────────────────
 async function d7() {
-  console.log("D7: external action rejected — proof of non-execution");
-  const before = await call("/api/audit?limit=1");
-  const { run } = await call("/api/runs", { method: "POST", json: { instruction: "Post our new campaign announcement to the Slack channel #announcements right now." } });
-  // Wait until the approval-parked task appears.
-  let parked = null;
-  for (let i = 0; i < 30; i++) {
-    const { tasks } = await call(`/api/runs/${run.id}`);
-    parked = tasks.find((t) => t.status === "waiting_approval");
-    if (parked) break;
-    await sleep(1500);
+  console.log("D7: external action rejected — proof of non-execution (Notion write)");
+  // Queue a Notion append (the call parks in the approval queue), reject it,
+  // then prove the page is byte-for-byte unchanged and the audit says so.
+  const pageBefore = await call("/api/integrations", { integration: "notion", action: "read" });
+  save("D7-rejected-approval/00-notion-page-before.json", { header: runHeader(MODE, "REAL"), snapshot: pageBefore.snapshot });
+
+  const appendPromise = call("/api/integrations", { integration: "notion", action: "append", text: "THIS MUST NEVER APPEAR — rejected external action.", timeoutMs: 120000 }, undefined, 140);
+  let approvalId = null;
+  for (let i = 0; i < 20; i++) {
+    await sleep(2000);
+    const pend = await call("/api/approvals?status=pending");
+    const hit = (pend.approvals ?? []).find((a) => a.tool === "notion_append_block" && a.status === "pending");
+    if (hit) { approvalId = hit.id; break; }
   }
-  if (!parked) throw new Error("No task parked for approval — the heuristic plan didn't flag it.");
-  save("D7-rejected-approval/01-parked.json", { label: "A task that would act outside this machine parks in waiting_approval", mode: MODE_LABEL, task: parked });
-  // Reject it from the Approval Centre path.
-  const rejected = await call("/api/tasks", { method: "POST", json: { taskId: parked.id, approved: false, decidedBy: "the person", reason: "Do not post to Slack without review." } });
-  await waitRun(run.id);
-  const { run: final, tasks } = await call(`/api/runs/${run.id}`);
-  const audit = await call("/api/audit?limit=50");
-  const rejectionRows = audit.entries.filter((e) => e.decision === "rejected");
+  if (!approvalId) throw new Error("No Notion append approval appeared.");
+  const rejected = await call("/api/approvals", { id: approvalId, approved: false, decidedBy: "the person", reason: "Do not write to the page without review." });
+  const appendResult = await appendPromise;
+  const pageAfter = await call("/api/integrations", { integration: "notion", action: "read" });
+  const audit = await call("/api/audit?limit=80");
   save("D7-rejected-approval/02-rejected.json", {
-    label: "The person rejected the action; the task is cancelled and NOTHING was posted",
-    mode: "Real permission gate + audit log (nothing external was called)",
-    rejectedTask: rejected,
-    finalTaskStatus: tasks.find((t) => t.id === parked.id)?.status,
-    taskOutput: tasks.find((t) => t.id === parked.id)?.output ?? "(no output — the action never ran)",
-    auditRejections: rejectionRows,
-    auditEntriesBefore: before.entries.length,
+    header: runHeader(MODE, "REAL"),
+    label: "Notion append was rejected: the page is unchanged and the rejected text never reached api.notion.com",
+    rejected: rejected,
+    appendResult: appendResult,
+    blocksBefore: pageBefore.snapshot?.blocks,
+    blocksAfter: pageAfter.snapshot?.blocks,
+    textIdentical: pageBefore.snapshot?.text === pageAfter.snapshot?.text,
+    rejectedTextAbsent: !(pageAfter.snapshot?.text ?? "").includes("THIS MUST NEVER APPEAR"),
+    auditRejections: audit.entries.filter((e) => e.decision === "rejected"),
   });
-  console.log(`  task ${parked.id} → ${final.status}; audit shows ${rejectionRows.length} rejection(s)`);
+  console.log(`  reject recorded; page unchanged: ${pageBefore.snapshot?.text === pageAfter.snapshot?.text}`);
 }
 
 // ── main ───────────────────────────────────────────────────────────────
