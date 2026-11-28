@@ -1,6 +1,6 @@
 {
   "label": "Campaign run with one approval decision made mid-run",
-  "modelMode": "[MOCK] — no model key is configured, so agent text comes from the scripted mock model. The orchestration, task engine, approvals, memory and files are real.",
+  "modelMode": "MODE: MOCK-MODEL (no LLM key configured \u2014 agent text comes from the scripted mock model). WEB: REAL \u2014 web_search hits DuckDuckGo/Wikipedia APIs and web_fetch reads real pages; GitHub reads hit api.github.com; storage, task engine, permission gate, memory and scheduler are real local components. Nothing here pretends to be a live LLM.",
   "instruction": "Build a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioning, three campaign concepts, and a 30-day content calendar with one post per day. Publishing is draft-only; do not send anything externally.",
   "status": "done",
   "plan": {
@@ -12,7 +12,7 @@
         "agent": "Scout",
         "depends_on": [],
         "needs_approval": false,
-        "input": "Research what this instruction needs and report findings with sources: \"Build a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioning, three campaign concepts, and a 30-day content calendar with one post per day. Publishing is draft-only; do not send anything externally.\". Search for \"a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioning, three \". Cite the URLs you used; mark anything you couldn't verify."
+        "input": "Research what this instruction needs and report findings with sources: \"Build a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioning, three campaign concepts, and a 30-day content calendar with one post per day. Publishing is draft-only; do not send anything externally.\". Search for \"a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioni\". Cite the URLs you used; mark anything you couldn't verify."
       },
       {
         "id": "t2",
@@ -40,12 +40,12 @@
     ],
     "source": "heuristic"
   },
-  "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run.",
+  "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail \u2014 synthesise.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run.",
   "tasks": [
     {
       "title": "Research and gather evidence",
       "status": "succeeded",
-      "output": "Hi, I'm **Scout**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"- No invented facts about the reader.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+      "output": "Done. The tool returned: {\"provider\":\"wikipedia\",\"results\":[{\"title\":\"Brand\",\"url\":\"https://en.wikipedia.org/wiki/Brand\",\"snippet\":\"studied in business, marketing, and advertising and u\n\n*(Mock model. The tool really ran.)*"
     },
     {
       "title": "Draft and publish the announcement",
@@ -53,14 +53,15 @@
       "approval": {
         "granted": true,
         "decidedBy": "the person",
-        "at": "2026-11-28T07:52:19.409Z"
+        "at": "2026-11-28T13:11:25.906Z"
       },
-      "output": "Done. The tool returned: {\"saved\":true}\n\n*(Mock model. The tool really ran.)*"
+      "output": "Hi, I'm **Quill**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"*(Mock model. The tool really ran.)*\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
     },
     {
       "title": "Consolidate into one deliverable",
       "status": "succeeded",
-      "output": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+      "output": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail \u2014 synthesise.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
     }
-  ]
+  ],
+  "header": "MODE: MOCK-MODEL (scripted mock model; no LLM key configured)\nWEB: REAL (web_search via DuckDuckGo/Wikipedia APIs, web_fetch real HTTP, GitHub via api.github.com; storage, task engine, gate, memory, scheduler are real local components)"
 }

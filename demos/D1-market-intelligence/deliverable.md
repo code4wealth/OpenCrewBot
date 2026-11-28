@@ -1,5 +1,8 @@
+MODE: MOCK-MODEL (scripted mock model; no LLM key configured)
+WEB: REAL (web_search via DuckDuckGo/Wikipedia APIs, web_fetch real HTTP, GitHub via api.github.com; storage, task engine, gate, memory, scheduler are real local components)
+
 D1-market-intelligence
-[MOCK] — no model key is configured, so agent text comes from the scripted mock model. The orchestration, task engine, approvals, memory and files are real.
+MODE: MOCK-MODEL (no LLM key configured — agent text comes from the scripted mock model). WEB: REAL — web_search hits DuckDuckGo/Wikipedia APIs and web_fetch reads real pages; GitHub reads hit api.github.com; storage, task engine, permission gate, memory and scheduler are real local components. Nothing here pretends to be a live LLM.
 
 Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.
 

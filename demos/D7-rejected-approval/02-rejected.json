@@ -3,8 +3,8 @@
   "mode": "Real permission gate + audit log (nothing external was called)",
   "rejectedTask": {
     "task": {
-      "id": "7e854d8d",
-      "runId": "76d17b06",
+      "id": "02f58832",
+      "runId": "5487b127",
       "title": "Draft and publish the announcement",
       "capability": "writing",
       "agentId": "7b8a51a0",
@@ -15,37 +15,46 @@
       "maxRetries": 2,
       "timeoutMs": 300000,
       "needsApproval": true,
-      "createdAt": "2026-11-28T07:53:24.834Z",
-      "updatedAt": "2026-11-28T07:53:25.713Z",
+      "createdAt": "2026-11-28T13:12:44.810Z",
+      "updatedAt": "2026-11-28T13:12:45.351Z",
       "history": [
         {
-          "at": "2026-11-28T07:53:24.834Z",
+          "at": "2026-11-28T13:12:44.810Z",
           "type": "created",
           "detail": "writing"
         },
         {
-          "at": "2026-11-28T07:53:24.890Z",
+          "at": "2026-11-28T13:12:44.845Z",
           "type": "approval_requested"
         },
         {
-          "at": "2026-11-28T07:53:25.712Z",
+          "at": "2026-11-28T13:12:45.350Z",
           "type": "rejected",
           "detail": "rejected by the person"
         }
       ],
-      "completedAt": "2026-11-28T07:53:25.712Z",
+      "completedAt": "2026-11-28T13:12:45.350Z",
       "error": "Do not post to Slack without review.",
       "approval": {
         "granted": false,
         "decidedBy": "the person",
-        "at": "2026-11-28T07:53:25.712Z",
+        "at": "2026-11-28T13:12:45.350Z",
         "reason": "Do not post to Slack without review."
       }
     }
   },
   "finalTaskStatus": "cancelled",
-  "taskOutput": "(no output — the action never ran)",
+  "taskOutput": "(no output \u2014 the action never ran)",
   "auditRejections": [
+    {
+      "at": "2026-11-28T13:12:45.360Z",
+      "actor": "7b8a51a0",
+      "action": "task:Draft and publish the announcement",
+      "target": "Draft the announcement for \"Post our new campaign announcement to the Slack channel #announcements right now.\", then POST/SEND it exactly as asked. Publishing h",
+      "decision": "rejected",
+      "decidedBy": "the person",
+      "result": "the action did NOT run"
+    },
     {
       "at": "2026-11-28T07:53:25.725Z",
       "actor": "7b8a51a0",
@@ -65,5 +74,6 @@
       "result": "the action did NOT run"
     }
   ],
-  "auditEntriesBefore": 1
+  "auditEntriesBefore": 1,
+  "header": "MODE: MOCK-MODEL (scripted mock model; no LLM key configured)\nWEB: REAL (web_search via DuckDuckGo/Wikipedia APIs, web_fetch real HTTP, GitHub via api.github.com; storage, task engine, gate, memory, scheduler are real local components)"
 }

@@ -12,7 +12,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "demos");
 mkdirSync(OUT, { recursive: true });
 
-const MODE_LABEL = "[MOCK] — no model key is configured, so agent text comes from the scripted mock model. The orchestration, task engine, approvals, memory and files are real.";
+const MODE_LABEL = "MODE: MOCK-MODEL (no LLM key configured — agent text comes from the scripted mock model). WEB: REAL — web_search hits DuckDuckGo/Wikipedia APIs and web_fetch reads real pages; GitHub reads hit api.github.com; storage, task engine, permission gate, memory and scheduler are real local components. Nothing here pretends to be a live LLM.";
+const runHeader = (mode, web) => `MODE: ${mode}
+WEB: ${web}
+
+`;
+
 
 async function call(path, init) {
   const res = await fetch(`${BASE}${path}`, {
@@ -46,6 +51,7 @@ function save(name, content) {
 async function runToFiles(runId, label) {
   const { run, tasks } = await waitRun(runId);
   save(`${label}/run.json`, {
+    header: runHeader("MOCK-MODEL", "REAL"),
     label,
     modelMode: MODE_LABEL,
     instruction: run.instruction,

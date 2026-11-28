@@ -34,5 +34,6 @@
   ],
   "chartPath": "C:\\Users\\paras\\.zcode\\workspace\\default\\OpenCrewBot\\data\\charts\\demo-sales-sum-by-month.svg",
   "chartUrl": "/api/charts/demo-sales-sum-by-month.svg",
-  "notes": []
+  "notes": [],
+  "header": "MODE: MOCK-MODEL (scripted mock model; no LLM key configured)\nWEB: REAL (web_search via DuckDuckGo/Wikipedia APIs, web_fetch real HTTP, GitHub via api.github.com; storage, task engine, gate, memory, scheduler are real local components)"
 }
