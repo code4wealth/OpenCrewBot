@@ -48,9 +48,11 @@ function validate(input: { name?: string; url?: string; transport?: string; comm
     // Only allow npx-launched official @modelcontextprotocol servers: no shell,
     // no arbitrary binaries, args passed as an array.
     if (input.command !== "npx") throw new InputError("stdio servers must launch via npx.");
-    const first = input.args?.[0] ?? "";
-    if (!first.startsWith("@modelcontextprotocol/")) throw new InputError("Only official @modelcontextprotocol/* servers are allowed.");
-    if ((input.args ?? []).some((a) => /[&|><;"]/.test(a))) throw new InputError("Args contain shell characters.");
+    const args = input.args ?? [];
+    if (!args.some((a) => a.startsWith("@modelcontextprotocol/"))) {
+      throw new InputError("Only official @modelcontextprotocol/* servers are allowed.");
+    }
+    if (args.some((a) => /[&|><;"]/.test(a))) throw new InputError("Args contain shell characters.");
     return;
   }
   try {
