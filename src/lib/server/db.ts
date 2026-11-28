@@ -9,6 +9,7 @@ import type {
   PendingApproval,
   Room,
   RunRecord,
+  ScheduleRecord,
   TaskRecord,
 } from "@/lib/shared/types";
 
@@ -18,7 +19,7 @@ import type {
 const g = globalThis as unknown as { __opencrewbotDb?: { url: string; schema?: number; client: Promise<Client> } };
 
 /** Bump when a table is added, so a hot-reloaded server re-runs the CREATE statements. */
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 async function open(): Promise<Client> {
   const db = createClient({ url: APP_DB_URL });
@@ -76,6 +77,13 @@ async function open(): Promise<Client> {
         data TEXT NOT NULL
       )`,
       "CREATE INDEX IF NOT EXISTS approvals_by_status ON approvals (status, requested_at)",
+      `CREATE TABLE IF NOT EXISTS schedules (
+        id TEXT PRIMARY KEY,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        next_run_at TEXT NOT NULL,
+        data TEXT NOT NULL
+      )`,
+      "CREATE INDEX IF NOT EXISTS schedules_by_next ON schedules (enabled, next_run_at)",
       `CREATE TABLE IF NOT EXISTS audit_log (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         at TEXT NOT NULL,
@@ -316,6 +324,30 @@ export async function listApprovals(status?: PendingApproval["status"], limit = 
       })
     : await (await db()).execute({ sql: "SELECT data FROM approvals ORDER BY requested_at DESC LIMIT ?", args: [limit] });
   return rows.rows.map((r) => JSON.parse(String(r.data)) as PendingApproval);
+}
+
+// ── schedules (module I rows) ───────────────────────────────────────────
+
+export async function saveScheduleRow(schedule: ScheduleRecord): Promise<void> {
+  await (await db()).execute({
+    sql: `INSERT INTO schedules (id, enabled, next_run_at, data) VALUES (?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET enabled = excluded.enabled, next_run_at = excluded.next_run_at, data = excluded.data`,
+    args: [schedule.id, schedule.enabled ? 1 : 0, schedule.nextRunAt, JSON.stringify(schedule)],
+  });
+}
+
+export async function getScheduleRow(id: string): Promise<ScheduleRecord | null> {
+  const rows = await (await db()).execute({ sql: "SELECT data FROM schedules WHERE id = ?", args: [id] });
+  return rows.rows[0] ? (JSON.parse(String(rows.rows[0].data)) as ScheduleRecord) : null;
+}
+
+export async function listScheduleRows(): Promise<ScheduleRecord[]> {
+  const rows = await (await db()).execute("SELECT data FROM schedules ORDER BY next_run_at ASC");
+  return rows.rows.map((r) => JSON.parse(String(r.data)) as ScheduleRecord);
+}
+
+export async function deleteScheduleRow(id: string): Promise<void> {
+  await (await db()).execute({ sql: "DELETE FROM schedules WHERE id = ?", args: [id] });
 }
 
 // ── audit log (append-only; module G reads it, nothing ever updates it) ─

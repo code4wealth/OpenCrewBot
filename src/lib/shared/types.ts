@@ -194,6 +194,7 @@ export type ServerEvent =
   | { type: "runs-changed" }
   | { type: "tasks-changed"; runId?: string }
   | { type: "approvals-changed" }
+  | { type: "schedules-changed" }
   /** A bot's Browserbase live view opened (url) or closed (null). */
   | { type: "browser-session"; botId: string; liveUrl: string | null }
   | { type: "connections-changed" };
@@ -303,8 +304,33 @@ export interface RunRecord {
   deliverable?: string;
   error?: string;
   conversationId?: string;
+  /** Set when a schedule (module I) started this run. */
+  scheduleId?: string;
   createdAt: string;
   completedAt?: string;
+}
+
+// ── scheduled workflows (PRD module I) ──────────────────────────────────
+
+export type ScheduleRecurrence =
+  | { kind: "interval"; everyMinutes: number }
+  | { kind: "daily"; atTime: string }
+  | { kind: "weekly"; weekday: number; atTime: string };
+
+export interface ScheduleRecord {
+  id: string;
+  name: string;
+  /** The instruction the Chief of Staff runs each time. */
+  instruction: string;
+  recurrence: ScheduleRecurrence;
+  enabled: boolean;
+  /** Conversation the scheduled run reports into, when set. */
+  conversationId?: string;
+  lastRunAt?: string;
+  nextRunAt: string;
+  lastStatus?: "ok" | "failed";
+  lastError?: string;
+  createdAt: string;
 }
 
 export interface TaskDraft {

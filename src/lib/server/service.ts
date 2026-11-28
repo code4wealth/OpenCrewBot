@@ -29,6 +29,10 @@ export function boot(): Promise<void> {
     // Execution engine recovery + orchestrator executor registration (modules A/D).
     const { bootOrchestrator } = await import("./orchestrator");
     await bootOrchestrator();
+    // Scheduled workflows (module I): timer + catch-up of missed runs.
+    const { seedTemplates, startScheduler } = await import("./scheduler");
+    await seedTemplates();
+    startScheduler();
   })();
   return g.__opencrewbotBoot;
 }

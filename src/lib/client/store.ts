@@ -169,6 +169,7 @@ function applyEvent(state: AppState, event: ServerEvent): AppState {
     case "runs-changed":
     case "tasks-changed":
     case "approvals-changed":
+    case "schedules-changed":
       // Work pages (tasks, approvals) refetch on their own timers until wired
       // to these events in the UI module.
       return state;
