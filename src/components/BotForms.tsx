@@ -179,6 +179,12 @@ export function BotForm({ bot, onDone }: { bot?: Bot; onDone?: (bot: Bot) => voi
               onChange={(v) => setTool("browser", v)}
             />
             <Toggle label="Ask me questions" hint="Can pause and ask you with a card in chat." checked={form.tools.askUser} onChange={(v) => setTool("askUser", v)} />
+            <Toggle
+              label="Data analysis"
+              hint="Computes real statistics over uploaded CSVs and draws charts."
+              checked={Boolean(form.tools.dataAnalysis)}
+              onChange={(v) => setTool("dataAnalysis", v)}
+            />
           </div>
         </div>
 

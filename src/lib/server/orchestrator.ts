@@ -18,6 +18,7 @@ import { createMockModel } from "./mock-model";
 import { registerExecutor, createRun, addTasks, driveRun, listTasks, getTask, cancelRun, getRun, saveRun } from "./tasks";
 import { runTurn } from "./runtime";
 import { messageText } from "./rooms";
+import { skillsSectionForTask } from "./skills";
 import { publish } from "./bus";
 
 // ── the plan schema (PRD FR-A1 / CLAUDE.md conventions) ─────────────────
@@ -346,8 +347,10 @@ export async function interruptRun(runId: string, newInstruction: string): Promi
 
 const MAX_CONTEXT_CHARS = 2400;
 
-function taskPrompt(task: TaskRecord, deps: TaskRecord[]): string {
+function taskPrompt(task: TaskRecord, deps: TaskRecord[], agentSkills: string[] = []): string {
   const lines = [`# Your task: ${task.title}`, task.input];
+  const skills = skillsSectionForTask(`${task.title} ${task.input}`, agentSkills);
+  if (skills) lines.push("", skills);
   const finished = deps.filter((d) => d.status === "succeeded" && d.output?.trim());
   if (finished.length) {
     lines.push("", "# Context from teammates' finished work");
@@ -377,11 +380,13 @@ export function registerOrchestrationExecutor(): void {
       const dep = await getTask(depId);
       if (dep) deps.push(dep);
     }
+    // Agent spec skills + keyword-matched skills from /skills (module F).
+    const agentSkillNames = bot.skills ?? [];
     const conversationId = runConversationId(task.runId);
     const reply = await runTurn({
       bot,
       conversationId,
-      content: taskPrompt(task, deps),
+      content: taskPrompt(task, deps, agentSkillNames),
       route: { by: "mention" },
       runId: task.runId,
       taskId: task.id,

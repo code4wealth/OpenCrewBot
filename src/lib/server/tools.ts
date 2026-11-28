@@ -87,6 +87,27 @@ export function buildTools(bot: Bot): BotToolset {
       `Run TypeScript with ${CODE_MODE_TOOL} when a question needs several tool calls, filtering, or exact arithmetic; call the other tools from inside it with Promise.all.`,
     );
   }
+  if (bot.tools.dataAnalysis) {
+    tools.analyze_data = createTool({
+      id: "analyze_data",
+      description:
+        "Compute real statistics over an uploaded CSV (data/uploads): sum/mean/min/max/count of a column, grouped by another column, and draw an SVG chart. Use this for numbers — never guess figures.",
+      inputSchema: z.object({
+        file: z.string().describe("File name in data/uploads, e.g. sales.csv"),
+        metric: z.enum(["sum", "mean", "min", "max", "count"]).optional().default("sum"),
+        column: z.string().optional().describe("The numeric column to aggregate (default: first numeric column)."),
+        group_by: z.string().optional().describe("Column to group by, e.g. product or month."),
+        chart: z.enum(["bar", "line", "none"]).optional().describe("Chart type for the grouped result."),
+      }),
+      execute: async ({ file, metric, column, group_by, chart }) => {
+        const { analyzeFile } = await import("./analyze");
+        return analyzeFile(file, { metric, column, groupBy: group_by, chart });
+      },
+    });
+    capabilities.push(
+      "analyse CSV files uploaded to data/uploads with analyze_data: exact sums/means/min/max, grouped tables, and an SVG chart link. Use it for any numeric question; show the numbers it returns.",
+    );
+  }
   if (bot.tools.browser && keys.browserbase()) {
     capabilities.push(
       "Drive a real cloud browser with the browser_* tools for pages that need clicks, forms or JavaScript. Start with browser_goto, then browser_snapshot to get element refs. The person can watch you live. Prefer read_page for plain reading; it's faster.",
@@ -104,7 +125,9 @@ export function buildTools(bot: Bot): BotToolset {
 const READ_ONLY_VERB = /^(get|list|search|read|fetch|find|view|show|describe|lookup|query)(_|$)/;
 
 export function toolCategory(toolName: string): ToolCategory | null {
-  if (["web_search", "read_page", "crawl_site", "ask_user", CODE_MODE_TOOL].includes(toolName)) return "read";
+  // analyze_data only reads uploads and writes inside data/charts — no
+  // external side effects, so it flows like a read.
+  if (["web_search", "read_page", "crawl_site", "ask_user", CODE_MODE_TOOL, "analyze_data"].includes(toolName)) return "read";
   // Composio: looking up actions is free; running them ("multi execute", the remote workbench) asks.
   if (toolName.startsWith("COMPOSIO_")) {
     return /SEARCH_TOOLS|GET_TOOL_SCHEMAS|MANAGE_CONNECTIONS/.test(toolName) ? "read" : "mcp";

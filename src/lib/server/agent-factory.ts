@@ -53,7 +53,7 @@ export interface AgentSpecFile {
   persona: string;
 }
 
-const TOOLS_DEFAULT: BotTools = { webSearch: true, memory: true, codeMode: false, browser: false, askUser: true };
+const TOOLS_DEFAULT: BotTools = { webSearch: true, memory: true, codeMode: false, browser: false, askUser: true, dataAnalysis: false };
 
 export function agentsDir(): string {
   // AGENTS_DIR resolves to the repo's /agents; tests may override it.
@@ -90,6 +90,7 @@ export function specToBotInput(spec: AgentSpecFile): BotInput & { handle?: strin
     tools: { ...TOOLS_DEFAULT, ...spec.spec.tools },
     approval: spec.spec.permission_level,
     allowList: spec.spec.allow_list,
+    skills: spec.spec.skills,
     connections: spec.spec.connections,
     pinned: false,
     agentSpecPath: spec.fileName,

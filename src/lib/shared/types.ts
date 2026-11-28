@@ -35,6 +35,8 @@ export interface BotTools {
   browser: boolean;
   /** The bot may stop and ask you a question with a card in chat. */
   askUser: boolean;
+  /** analyse_data: real CSV computations and charts (module F tool registry). */
+  dataAnalysis?: boolean;
 }
 
 export interface Bot {
@@ -57,6 +59,8 @@ export interface Bot {
   approval: PermissionLevel;
   /** Tool name prefixes that skip the ask in `controlled` mode. Empty: sensitive tools ask. */
   allowList?: string[];
+  /** Skill names from the agent spec; matched skills load per task (module F). */
+  skills?: string[];
   /** Set when this bot is hot-loaded from an /agents spec file (module B). */
   agentSpecPath?: string;
   pinned: boolean;

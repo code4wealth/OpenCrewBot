@@ -15,6 +15,7 @@ tools:
   codeMode: true
   browser: false
   askUser: true
+  dataAnalysis: true
 connections: []
 permission_level: controlled
 allow_list: []

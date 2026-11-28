@@ -82,12 +82,13 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const TOOL_LABELS: Record<keyof Bot["tools"], string> = {
+const TOOL_LABELS: Partial<Record<keyof Bot["tools"], string>> = {
   webSearch: "Web search",
   memory: "Memory",
   codeMode: "Code mode",
   browser: "Browser",
   askUser: "Asks questions",
+  dataAnalysis: "Data analysis",
 };
 
 /** Which connected apps and MCP servers this bot may use. */
