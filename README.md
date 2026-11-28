@@ -40,6 +40,8 @@ pnpm dev              # http://127.0.0.1:3000
 | Agent spec skipped on boot | see console `[agent-factory] skipping …` — fix that YAML (quote values with `:`/`#`) |
 | A run stuck in `running` | it re-drives automatically on restart, or `POST /api/runs {runId}` to re-drive manually |
 
-Full details: `docs/ARCHITECTURE.md`, `docs/LIMITATIONS.md`, `docs/TEST_EVIDENCE.md`, `docs/DEMO_GUIDE.md`.
+**Submission:** see [SUBMISSION.md](SUBMISSION.md). Demo-day helpers: `pnpm preflight` (checks keys/live providers/Notion/MCP/port — never prints values), `pnpm demo:reset -- --confirm` (clears run history for a fresh recording, keeps agents/skills/memory/demos).
+
+Full details: `docs/ARCHITECTURE.md`, `docs/LIMITATIONS.md`, `docs/TEST_EVIDENCE.md`, `docs/DEMO_GUIDE.md`, `docs/VIDEO_CHECKLIST.md`, `docs/LIVE_EVAL_RUNBOOK.md`.
 
 MIT License — © 2026 Studio1HQ (original OpenCrewBot); 2.0 extensions by this fork's author.
