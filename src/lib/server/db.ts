@@ -131,12 +131,17 @@ function normalizeBot(raw: Bot): Bot {
   // "ask" was the pre-2.0 name of ask_first; stored rows may still say it.
   const approval = (raw as { approval: string }).approval === "ask" ? "ask_first" : raw.approval;
   const migrated = migrateBotModel(raw);
+  // Keep the display/default model in sync with the effective chain primary.
+  const syncModel = !migrated && raw.modelConfig?.primary && raw.model !== raw.modelConfig.primary
+    ? { model: raw.modelConfig.primary }
+    : {};
   return {
     ...raw,
     connections: raw.connections ?? [],
     approval,
     allowList: raw.allowList ?? [],
     ...(migrated ? { modelConfig: migrated.modelConfig, model: migrated.model } : {}),
+    ...syncModel,
   };
 }
 

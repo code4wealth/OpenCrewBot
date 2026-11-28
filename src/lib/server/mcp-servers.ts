@@ -34,7 +34,18 @@ function toPublic(s: StoredServer): McpServer {
 }
 
 export async function listServers(): Promise<McpServer[]> {
-  return (await stored()).map(toPublic);
+  // Collapse same-name duplicates (keep the first) so the UI never shows repeats.
+  const all = await stored();
+  const seen = new Set<string>();
+  const kept: StoredServer[] = [];
+  for (const s of all) {
+    const key = s.name.trim().toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    kept.push(s);
+  }
+  if (kept.length !== all.length) await setSetting(KEY, kept);
+  return kept.map(toPublic);
 }
 
 /** Tool names are prefixed with the server key, so keep it short and safe. */
