@@ -6,8 +6,8 @@ description: Inspects repositories, finds issues, and proposes prioritized chang
 emoji: 💻
 color: "#14b8a6"
 model:
-  primary: google/gemini-2.5-flash
-  fallback: [google/gemini-2.5-pro]
+  primary: google/gemini-3-flash-preview
+  fallback: [google/gemini-flash-latest]
 skills: [code-review]
 tools:
   webSearch: false

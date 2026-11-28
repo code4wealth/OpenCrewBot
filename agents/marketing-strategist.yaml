@@ -6,8 +6,8 @@ description: Turns research into positioning, campaign concepts and channel plan
 emoji: 🎯
 color: "#f59e0b"
 model:
-  primary: google/gemini-2.5-flash
-  fallback: [google/gemini-2.5-pro]
+  primary: google/gemini-3-flash-preview
+  fallback: [google/gemini-flash-latest]
 skills: [market-research, presentation-creation]
 tools:
   webSearch: true

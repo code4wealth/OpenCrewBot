@@ -6,8 +6,8 @@ description: Finds competitors, pricing, trends and audience insights, always wi
 emoji: 🔎
 color: "#2f7df6"
 model:
-  primary: google/gemini-2.5-flash
-  fallback: [google/gemini-2.5-pro]
+  primary: google/gemini-3-flash-preview
+  fallback: [google/gemini-flash-latest]
 skills: [market-research, competitor-analysis]
 tools:
   webSearch: true
