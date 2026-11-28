@@ -114,7 +114,11 @@ export async function addTasks(runId: string, drafts: TaskDraft[]): Promise<Task
 
 // ── cancellation ────────────────────────────────────────────────────────
 
-const g = globalThis as unknown as { __opencrewbotCancel?: Set<string>; __opencrewbotExecutor?: ExecutorFn };
+const g = globalThis as unknown as {
+  __opencrewbotCancel?: Set<string>;
+  __opencrewbotExecutor?: ExecutorFn;
+  __opencrewbotDrivers?: Map<string, Promise<RunRecord | null>>;
+};
 const cancelledRuns = (g.__opencrewbotCancel ??= new Set());
 
 /** The executor that actually performs a task (usually an agent turn). The
@@ -250,12 +254,13 @@ async function finalizeRun(runId: string): Promise<RunRecord | null> {
   const tasks = await listTasks(runId);
   const allDone = tasks.length > 0 && tasks.every((t) => isTerminal(t.status));
   if (!allDone) return null;
-  const succeeded = tasks.every((t) => t.status === "succeeded");
-  const status: RunStatus = succeeded ? "done" : "failed";
-  const error = succeeded ? undefined : `${tasks.filter((t) => t.status !== "succeeded").length} task(s) did not succeed: ${tasks
-    .filter((t) => t.status !== "succeeded")
-    .map((t) => `${t.title} (${t.status})`)
-    .join(", ")}`;
+  // A run is done when nothing failed outright; cancelled tasks are either
+  // interrupted-and-re-planned work or collateral of a failed dependency.
+  const failures = tasks.filter((t) => t.status === "failed" || t.status === "timed_out");
+  const status: RunStatus = failures.length ? "failed" : "done";
+  const error = failures.length
+    ? `${failures.length} task(s) did not succeed: ${failures.map((t) => `${t.title} (${t.status})`).join(", ")}`
+    : undefined;
   const next: RunRecord = { ...run, status, completedAt: new Date().toISOString(), error };
   await saveRun(next);
   announce(runId);
@@ -264,12 +269,32 @@ async function finalizeRun(runId: string): Promise<RunRecord | null> {
 
 export const isTerminalRun = (status: RunStatus) => ["done", "failed", "cancelled"].includes(status);
 
-/** Drive one run to a terminal state. Resolves when the run is done/failed/cancelled. */
-export async function driveRun(runId: string): Promise<RunRecord | null> {
+const drivers = (g.__opencrewbotDrivers ??= new Map());
+
+/** Drive one run to a terminal state. One driver per run at a time: a second
+ * call while one is running returns the same promise. Resolves when the run
+ * is done/failed/cancelled. */
+export function driveRun(runId: string): Promise<RunRecord | null> {
+  const existing = drivers.get(runId);
+  if (existing) return existing;
+  const promise = (async () => {
+    try {
+      return await drive(runId);
+    } finally {
+      drivers.delete(runId);
+    }
+  })();
+  drivers.set(runId, promise);
+  return promise;
+}
+
+async function drive(runId: string): Promise<RunRecord | null> {
   const run = await getRun(runId);
   if (!run) throw new Error(`Run ${runId} doesn't exist.`);
-  if (isTerminalRun(run.status) || cancelledRuns.has(runId)) return run;
-  await saveRun({ ...run, status: run.status === "planning" ? "running" : "running" });
+  if (isTerminalRun(run.status)) return run;
+  // A fresh drive clears a stale cancel flag (e.g. set by interruptRun just now).
+  cancelledRuns.delete(runId);
+  await saveRun({ ...run, status: "running" });
 
   for (;;) {
     if (isCancelled(runId)) break;
@@ -327,9 +352,11 @@ async function settle(task: TaskRecord): Promise<void> {
   const result = await runAttempt(task);
   const now = new Date().toISOString();
   if (!result.retry) {
+    // cancelRun may have marked this task while the work was in flight:
+    // a cancelled task keeps its cancelled status and its output is discarded.
+    const current = await getTaskRow(task.id);
+    if (current && current.status === "cancelled") return;
     if (result.status === "cancelled") {
-      // cancelRun/cancelTask already wrote the record; make sure the row is terminal.
-      const current = await getTaskRow(task.id);
       if (current && !isTerminal(current.status)) {
         await patchTask(task.id, { status: "cancelled", completedAt: now, error: result.error });
       }

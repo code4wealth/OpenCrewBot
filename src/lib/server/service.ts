@@ -23,6 +23,9 @@ export function boot(): Promise<void> {
   g.__opencrewbotBoot ??= (async () => {
     await sweepInterrupted();
     await seed();
+    // Execution engine recovery + orchestrator executor registration (modules A/D).
+    const { bootOrchestrator } = await import("./orchestrator");
+    await bootOrchestrator();
   })();
   return g.__opencrewbotBoot;
 }
