@@ -163,6 +163,9 @@ export type ServerEvent =
   | { type: "bots-changed" }
   | { type: "rooms-changed" }
   | { type: "memory-changed"; botId: string }
+  | { type: "runs-changed" }
+  | { type: "tasks-changed"; runId?: string }
+  | { type: "approvals-changed" }
   /** A bot's Browserbase live view opened (url) or closed (null). */
   | { type: "browser-session"; botId: string; liveUrl: string | null }
   | { type: "connections-changed" };
@@ -195,4 +198,68 @@ export interface ConnectionOption {
   name: string;
   kind: "composio" | "mcp";
   logo?: string;
+}
+
+// ── execution engine (PRD module D) ─────────────────────────────────────
+
+export type TaskStatus = "pending" | "running" | "waiting_approval" | "succeeded" | "failed" | "cancelled" | "timed_out";
+
+export type RunStatus = "planning" | "running" | "waiting_approval" | "done" | "failed" | "cancelled" | "interrupted";
+
+export interface TaskEvent {
+  at: string;
+  type: "created" | "assigned" | "started" | "succeeded" | "retry_scheduled" | "failed" | "timed_out" | "cancelled" | "approval_requested" | "approved" | "rejected" | "note";
+  detail?: string;
+}
+
+export interface TaskRecord {
+  id: string;
+  runId: string;
+  title: string;
+  /** What the task needs: "research", "analysis", "writing", "code-review", … */
+  capability: string;
+  agentId: string;
+  dependsOn: string[];
+  status: TaskStatus;
+  /** The instruction this task gives its agent. */
+  input: string;
+  output?: string;
+  error?: string;
+  retries: number;
+  maxRetries: number;
+  timeoutMs: number;
+  needsApproval: boolean;
+  approval?: { granted: boolean; decidedBy?: string; at?: string; reason?: string };
+  startedAt?: string;
+  completedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  history: TaskEvent[];
+}
+
+export interface RunRecord {
+  id: string;
+  title: string;
+  /** The user's original instruction. */
+  instruction: string;
+  status: RunStatus;
+  /** Validated plan JSON (PRD FR-A1) — kept for transparency and re-planning. */
+  plan?: unknown;
+  /** The consolidated deliverable (PRD FR-A6), set when the run finishes. */
+  deliverable?: string;
+  error?: string;
+  conversationId?: string;
+  createdAt: string;
+  completedAt?: string;
+}
+
+export interface TaskDraft {
+  title: string;
+  capability: string;
+  agentId: string;
+  dependsOn?: string[];
+  input: string;
+  needsApproval?: boolean;
+  maxRetries?: number;
+  timeoutMs?: number;
 }

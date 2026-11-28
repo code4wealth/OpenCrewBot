@@ -166,6 +166,12 @@ function applyEvent(state: AppState, event: ServerEvent): AppState {
     }
     case "connections-changed":
       return { ...state, connectionsVersion: state.connectionsVersion + 1 };
+    case "runs-changed":
+    case "tasks-changed":
+    case "approvals-changed":
+      // Work pages (tasks, approvals) refetch on their own timers until wired
+      // to these events in the UI module.
+      return state;
     case "bots-changed":
     case "rooms-changed":
       // The provider refetches the bootstrap payload for these.

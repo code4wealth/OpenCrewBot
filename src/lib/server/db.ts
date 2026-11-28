@@ -2,7 +2,7 @@
 // its own store (mastra.db) for each bot's model-facing thread history.
 import { createClient, type Client } from "@libsql/client";
 import { APP_DB_URL } from "./config";
-import type { Bot, ChatMessage, ConversationId, Room } from "@/lib/shared/types";
+import type { Bot, ChatMessage, ConversationId, Room, RunRecord, TaskRecord } from "@/lib/shared/types";
 
 // Cached across hot reloads, together with the file it points at, so a
 // changed database path opens a fresh connection instead of reusing one
@@ -10,7 +10,7 @@ import type { Bot, ChatMessage, ConversationId, Room } from "@/lib/shared/types"
 const g = globalThis as unknown as { __opencrewbotDb?: { url: string; schema?: number; client: Promise<Client> } };
 
 /** Bump when a table is added, so a hot-reloaded server re-runs the CREATE statements. */
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 async function open(): Promise<Client> {
   const db = createClient({ url: APP_DB_URL });
@@ -47,6 +47,26 @@ async function open(): Promise<Client> {
       "CREATE INDEX IF NOT EXISTS usage_by_created ON usage_events (created_at)",
       "CREATE INDEX IF NOT EXISTS usage_by_run ON usage_events (run_id)",
       "CREATE INDEX IF NOT EXISTS usage_by_bot ON usage_events (bot_id)",
+      `CREATE TABLE IF NOT EXISTS runs (
+        id TEXT PRIMARY KEY,
+        status TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        data TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS tasks (
+        id TEXT PRIMARY KEY,
+        run_id TEXT NOT NULL,
+        status TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        data TEXT NOT NULL
+      )`,
+      "CREATE INDEX IF NOT EXISTS tasks_by_run ON tasks (run_id, created_at)",
+      `CREATE TABLE IF NOT EXISTS audit_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        at TEXT NOT NULL,
+        data TEXT NOT NULL
+      )`,
+      "CREATE INDEX IF NOT EXISTS audit_by_at ON audit_log (at)",
     ],
     "write",
   );
@@ -209,6 +229,77 @@ export async function bumpGeneration(conversationId: ConversationId): Promise<nu
     args: [conversationId],
   });
   return conversationGeneration(conversationId);
+}
+
+// ── runs and tasks (execution engine rows) ──────────────────────────────
+
+export async function saveRunRow(run: unknown): Promise<void> {
+  const r = run as { id: string; status: string; createdAt: string };
+  await (await db()).execute({
+    sql: `INSERT INTO runs (id, status, created_at, data) VALUES (?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET status = excluded.status, data = excluded.data`,
+    args: [r.id, r.status, r.createdAt, JSON.stringify(run)],
+  });
+}
+
+export async function listRunRows(limit = 100): Promise<RunRecord[]> {
+  const rows = await (await db()).execute({
+    sql: "SELECT data FROM runs ORDER BY created_at DESC LIMIT ?",
+    args: [limit],
+  });
+  return rows.rows.map((r) => JSON.parse(String(r.data)) as RunRecord);
+}
+
+export async function saveTaskRow(task: unknown): Promise<void> {
+  const t = task as { id: string; runId: string; status: string; createdAt: string };
+  await (await db()).execute({
+    sql: `INSERT INTO tasks (id, run_id, status, created_at, data) VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET status = excluded.status, data = excluded.data`,
+    args: [t.id, t.runId, t.status, t.createdAt, JSON.stringify(task)],
+  });
+}
+
+export async function getTaskRow(id: string): Promise<TaskRecord | null> {
+  const rows = await (await db()).execute({ sql: "SELECT data FROM tasks WHERE id = ?", args: [id] });
+  return rows.rows[0] ? (JSON.parse(String(rows.rows[0].data)) as TaskRecord) : null;
+}
+
+export async function listTaskRows(runId?: string): Promise<TaskRecord[]> {
+  const rows = runId
+    ? await (await db()).execute({
+        sql: "SELECT data FROM tasks WHERE run_id = ? ORDER BY created_at ASC",
+        args: [runId],
+      })
+    : await (await db()).execute("SELECT data FROM tasks ORDER BY created_at DESC LIMIT 500");
+  return rows.rows.map((r) => JSON.parse(String(r.data)) as TaskRecord);
+}
+
+// ── audit log (append-only; module G reads it, nothing ever updates it) ─
+
+export interface AuditEntry {
+  at: string;
+  actor: string;
+  action: string;
+  target?: string;
+  argsPreview?: string;
+  decision: string;
+  decidedBy: string;
+  result: string;
+}
+
+export async function appendAudit(entry: AuditEntry): Promise<void> {
+  await (await db()).execute({
+    sql: "INSERT INTO audit_log (at, data) VALUES (?, ?)",
+    args: [entry.at, JSON.stringify(entry)],
+  });
+}
+
+export async function listAudit(limit = 200): Promise<AuditEntry[]> {
+  const rows = await (await db()).execute({
+    sql: "SELECT data FROM audit_log ORDER BY id DESC LIMIT ?",
+    args: [limit],
+  });
+  return rows.rows.map((r) => JSON.parse(String(r.data)) as AuditEntry);
 }
 
 // ── usage events (token + cost tracking per message/bot/run/task) ───────
