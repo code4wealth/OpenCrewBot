@@ -37,7 +37,7 @@ export interface GateVerdict {
 /** Tool prefixes that only look things up. Mirrors tools.ts's category logic
  * so the gate and the chat approval cards agree on what counts as sensitive. */
 const READ_ONLY_PATTERNS = [
-  /^(web_search|read_page|crawl_site|ask_user|execute_typescript)$/,
+  /^(web_search|web_fetch|read_page|crawl_site|ask_user|execute_typescript)$/,
   /^memory_/,
   /_?(get|list|search|read|fetch|find|view|show|describe|lookup|query)(_|$)/,
   /^COMPOSIO_(SEARCH_TOOLS|GET_TOOL_SCHEMAS|MANAGE_CONNECTIONS)/,

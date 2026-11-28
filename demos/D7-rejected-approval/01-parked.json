@@ -2,8 +2,8 @@
   "label": "A task that would act outside this machine parks in waiting_approval",
   "mode": "[MOCK] — no model key is configured, so agent text comes from the scripted mock model. The orchestration, task engine, approvals, memory and files are real.",
   "task": {
-    "id": "eec74b21",
-    "runId": "3e2affce",
+    "id": "7e854d8d",
+    "runId": "76d17b06",
     "title": "Draft and publish the announcement",
     "capability": "writing",
     "agentId": "7b8a51a0",
@@ -14,16 +14,16 @@
     "maxRetries": 2,
     "timeoutMs": 300000,
     "needsApproval": true,
-    "createdAt": "2026-11-28T06:33:02.677Z",
-    "updatedAt": "2026-11-28T06:33:02.702Z",
+    "createdAt": "2026-11-28T07:53:24.834Z",
+    "updatedAt": "2026-11-28T07:53:24.890Z",
     "history": [
       {
-        "at": "2026-11-28T06:33:02.677Z",
+        "at": "2026-11-28T07:53:24.834Z",
         "type": "created",
         "detail": "writing"
       },
       {
-        "at": "2026-11-28T06:33:02.701Z",
+        "at": "2026-11-28T07:53:24.890Z",
         "type": "approval_requested"
       }
     ]

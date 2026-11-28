@@ -12,7 +12,7 @@
         "agent": "Scout",
         "depends_on": [],
         "needs_approval": false,
-        "input": "Research what this instruction needs and report findings with sources: \"Research the online test-prep market for MeetUniversity (Aspirations, Study Abroad, School Partnerships), compare 2-3 competitors with sources, and produce a market intelligence report with a comparison table and opportunities.\". Cite the URLs you used; mark anything you couldn't verify."
+        "input": "Research what this instruction needs and report findings with sources: \"Research the online test-prep market for MeetUniversity (Aspirations, Study Abroad, School Partnerships), compare 2-3 competitors with sources, and produce a market intelligence report with a comparison table and opportunities.\". Search for \"the online test-prep market for MeetUniversity (Aspirations, Study Abroad, School Partnerships), com\". Cite the URLs you used; mark anything you couldn't verify."
       },
       {
         "id": "t2",
@@ -35,7 +35,7 @@
       "capability": "research",
       "status": "succeeded",
       "retries": 0,
-      "output": "Hi, I'm **Scout**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"- Distinguish \"broken\" from \"works but risky\".\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+      "output": "Done. The tool returned: {\"provider\":\"wikipedia\",\"results\":[{\"title\":\"Racial achievement gap in the United States\",\"url\":\"https://en.wikipedia.org/wiki/Racial_achievement_gap_in_the_Uni\n\n*(Mock model. The tool really ran.)*"
     },
     {
       "title": "Consolidate into one deliverable",

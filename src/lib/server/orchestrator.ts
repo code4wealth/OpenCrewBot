@@ -152,6 +152,13 @@ function heuristicPlan(instruction: string, roster: Bot[]): Plan {
   // Anything that would act outside this machine asks first (FR-G1 / PRD A1).
   const needsApproval = /post|send|publish|tweet|email out|create issue|open pr|slack|notion page|calendar invite|dm\b/.test(text);
   if (wantsResearch) {
+    // "search for …" also triggers the scripted mock model to run the real
+    // web_search tool, so mock-mode runs still gather real, citable results.
+    // Strip quote characters so the trigger phrase stays a single clean pair.
+    const topic = instruction
+      .replace(/[""]/g, "")
+      .replace(/^(research|analyse|analyze|draft|build|write)\s+/i, "")
+      .slice(0, 100);
     tasks.push({
       id: nextId(),
       title: "Research and gather evidence",
@@ -159,7 +166,7 @@ function heuristicPlan(instruction: string, roster: Bot[]): Plan {
       agent: researcher.name,
       depends_on: [],
       needs_approval: false,
-      input: `Research what this instruction needs and report findings with sources: "${instruction}". Cite the URLs you used; mark anything you couldn't verify.`,
+      input: `Research what this instruction needs and report findings with sources: "${instruction}". Search for "${topic}". Cite the URLs you used; mark anything you couldn't verify.`,
     });
   }
   if (wantsAnalysis) {
@@ -378,7 +385,11 @@ export function runConversationId(runId: string): string {
 
 /** Wire the task engine to agent turns. Registered once per process on boot. */
 export function registerOrchestrationExecutor(): void {
+  // MOCK_TASK_DELAY_MS slows every orchestrated turn: it widens the "running"
+  // window for crash-recovery demos and tests. Default 0 (no delay).
+  const mockDelay = Math.max(0, Number(process.env.MOCK_TASK_DELAY_MS || 0));
   registerExecutor(async (task) => {
+    if (mockDelay > 0) await new Promise((r) => setTimeout(r, mockDelay));
     const bot = (await getBot(task.agentId)) ?? (await agentForCapability(task.capability, await listBots()));
     const deps: TaskRecord[] = [];
     for (const depId of task.dependsOn) {
@@ -429,11 +440,14 @@ export async function captureDeliverable(runId: string): Promise<RunRecord | nul
   return run;
 }
 
-/** Boot wiring: register the executor, then re-drive interrupted runs. */
+/** Boot wiring: register the executor, re-queue interrupted tasks, then
+ * re-drive interrupted runs in the background — boot must never block on
+ * run completion, or every API request stalls behind recovery. */
 export async function bootOrchestrator(): Promise<void> {
   registerOrchestrationExecutor();
   const { recoverTasks, resumeInterruptedRuns } = await import("./tasks");
   await recoverTasks();
-  const resumed = await resumeInterruptedRuns();
-  for (const run of resumed) await captureDeliverable(run.id);
+  void resumeInterruptedRuns()
+    .then((resumed) => Promise.all(resumed.map((r) => captureDeliverable(r.id))))
+    .catch((error) => console.error("[orchestrator] resume:", error));
 }

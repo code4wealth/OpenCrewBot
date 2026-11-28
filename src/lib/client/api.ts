@@ -10,6 +10,7 @@ import type {
   IntegrationStatus,
   McpServer,
   ModelOption,
+  ProviderStatus,
   PendingApproval,
   Room,
   RoomInput,
@@ -43,7 +44,7 @@ export interface Bootstrap {
 
 export const api = {
   bootstrap: () => call<Bootstrap>("/api/bootstrap"),
-  models: (refresh = false) => call<{ models: ModelOption[] }>(`/api/models${refresh ? "?refresh=1" : ""}`),
+  models: (refresh = false) => call<{ models: ModelOption[]; providers: ProviderStatus[] }>(`/api/models${refresh ? "?refresh=1" : ""}`),
   createBot: (input: BotInput) => call<{ bot: Bot }>("/api/bots", { method: "POST", json: input }),
   updateBot: (id: string, patch: Partial<BotInput>) => call<{ bot: Bot }>(`/api/bots/${id}`, { method: "PATCH", json: patch }),
   deleteBot: (id: string) => call(`/api/bots/${id}`, { method: "DELETE" }),

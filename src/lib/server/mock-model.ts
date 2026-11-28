@@ -83,6 +83,12 @@ export function createMockModel(botName: string) {
       const lines = lastUserText(prompt).split("\n").filter(Boolean);
       const personLine = lines.filter((l) => l.startsWith("Person: ")).pop();
       const said = personLine ? personLine.slice("Person: ".length) : (lines.pop() ?? "");
+      // Task prompts can end with skill text, so scan the whole message for an
+      // explicit search request (e.g. a task input that says: Search for "…").
+      const searchTask = lastUserText(prompt).match(/search for ["“]([^"”]{3,140})["”]/i);
+      if (searchTask && tools.has("web_search")) {
+        return toolCall("web_search", { query: searchTask[1], maxResults: 5 });
+      }
       const remember = said.match(/remember (?:that )?(.+)/i);
       if (remember && tools.has("memory_add")) return toolCall("memory_add", { note: remember[1] });
       if (/\bask me\b/i.test(said) && tools.has("ask_user")) {

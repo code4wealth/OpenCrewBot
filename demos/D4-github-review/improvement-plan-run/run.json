@@ -54,7 +54,7 @@
       "capability": "writing",
       "status": "succeeded",
       "retries": 0,
-      "output": "Hi, I'm **Quill**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"- Cite sources; never invent pricing.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+      "output": "Done. The tool returned: {\"saved\":true}\n\n*(Mock model. The tool really ran.)*"
     },
     {
       "title": "Consolidate into one deliverable",

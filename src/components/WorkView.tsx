@@ -6,11 +6,11 @@
 import clsx from "clsx";
 import { useCallback, useEffect, useState } from "react";
 import { api, type SkillInfo } from "@/lib/client/api";
-import type { IntegrationStatus, PendingApproval, RunRecord, ScheduleRecord, TaskRecord } from "@/lib/shared/types";
+import type { IntegrationStatus, PendingApproval, ProviderStatus, RunRecord, ScheduleRecord, TaskRecord } from "@/lib/shared/types";
 import { Button, Field, inputClass, Tabs } from "./ui";
 import { useApp } from "./OpenCrewBotApp";
 
-type WorkTab = "tasks" | "approvals" | "memory" | "team" | "skills" | "schedules" | "integrations" | "audit";
+type WorkTab = "tasks" | "approvals" | "memory" | "team" | "skills" | "schedules" | "integrations" | "models" | "audit";
 
 const TABS: { value: WorkTab; label: string }[] = [
   { value: "tasks", label: "Tasks" },
@@ -20,6 +20,7 @@ const TABS: { value: WorkTab; label: string }[] = [
   { value: "skills", label: "Skills" },
   { value: "schedules", label: "Schedules" },
   { value: "integrations", label: "Integrations" },
+  { value: "models", label: "Models & cost" },
   { value: "audit", label: "Audit log" },
 ];
 
@@ -712,6 +713,58 @@ function AuditPage() {
           </p>
         </Card>
       ))}
+    </div>
+  );
+}
+
+
+// ── Models & cost ───────────────────────────────────────────────────────
+
+function ModelsPage() {
+  const { toast, state } = useApp();
+  const [usage, setUsage] = useState<{ inputTokens: number; outputTokens: number; costUsd: number; byProvider: Array<{ provider: string; inputTokens: number; outputTokens: number; costUsd: number }>; byBot: Array<{ botId: string; inputTokens: number; outputTokens: number; costUsd: number }> } | null>(null);
+  const [providers, setProviders] = useState<ProviderStatus[]>([]);
+
+  useEffect(() => {
+    api.usage().then(setUsage).catch((e) => toast(e instanceof Error ? e.message : "Couldn't load usage."));
+    api.models().then((d) => setProviders(d.providers ?? [])).catch(() => {});
+  }, [toast]);
+
+  return (
+    <div className="space-y-3">
+      <p className="text-[13px] text-mute">
+        {state.status?.mock ? "Mock mode: replies use the scripted model, so no real cost accrues. Add a model key in .env for live models." : "Live models configured. Cost is tracked per message, bot, provider and run."}
+      </p>
+      {usage && (
+        <Card>
+          <SectionTitle>Tokens and cost so far</SectionTitle>
+          <p className="mt-2 text-[14px] text-ink">
+            {usage.inputTokens.toLocaleString()} in · {usage.outputTokens.toLocaleString()} out · ${usage.costUsd.toFixed(4)}
+          </p>
+          {usage.byProvider.length > 0 && (
+            <ul className="mt-2 space-y-1 text-[12.5px] text-mute">
+              {usage.byProvider.map((p) => (
+                <li key={p.provider}>
+                  {p.provider}: {p.inputTokens.toLocaleString()} in / {p.outputTokens.toLocaleString()} out — ${p.costUsd.toFixed(4)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
+      <SectionTitle>Model providers</SectionTitle>
+      {providers.map((p) => (
+        <Card key={p.id} className="py-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="min-w-0 flex-1 text-[14px] text-ink">{p.label}</span>
+            <span className={clsx("shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-semibold", p.configured ? "bg-[rgb(31_157_107/0.15)] text-ok" : "bg-raised-2 text-mute")}>
+              {p.kind === "mock" ? "MOCK" : p.configured ? "CONFIGURED" : "NOT SET"}
+            </span>
+          </div>
+          {p.envKeys.length > 0 && <p className="mt-1 text-[12px] text-faint">env: {p.envKeys.join(", ")}</p>}
+        </Card>
+      ))}
+      <p className="text-[13px] text-mute">Every bot model (and fallback chain) is set in its Details panel in chat; per-message token and cost are shown under each reply.</p>
     </div>
   );
 }

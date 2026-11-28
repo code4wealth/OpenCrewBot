@@ -47,11 +47,42 @@ function memoryTools(botId: string): ToolsInput {
 
 function webTools(): ToolsInput {
   const apiKey = process.env.TAVILY_API_KEY;
-  return {
-    web_search: createTavilySearchTool({ apiKey }),
-    read_page: createTavilyExtractTool({ apiKey }),
-    crawl_site: createTavilyCrawlTool({ apiKey }),
+  const tools: ToolsInput = {
+    web_fetch: createTool({
+      id: "web_fetch",
+      description:
+        "Fetch a web page over real HTTP and return its readable text. Use it to read any URL you want to cite — the text you get back is the real page content.",
+      inputSchema: z.object({ url: z.string().describe("The page URL to fetch.") }),
+      execute: async ({ url }) => {
+        const { fetchUrl } = await import("./web-fetch");
+        return fetchUrl(url);
+      },
+    }),
   };
+  if (apiKey) {
+    // Premium search + page reading when a Tavily key is configured.
+    return {
+      ...tools,
+      web_search: createTavilySearchTool({ apiKey }),
+      read_page: createTavilyExtractTool({ apiKey }),
+      crawl_site: createTavilyCrawlTool({ apiKey }),
+    };
+  }
+  // Keyless real search: DuckDuckGo first, Wikipedia API as the stable fallback.
+  tools.web_search = createTool({
+    id: "web_search",
+    description:
+      "Search the public web for real (no API key needed): DuckDuckGo, falling back to Wikipedia's API. Returns titles, URLs and snippets. Follow up with web_fetch to read and cite a page.",
+    inputSchema: z.object({ query: z.string().min(1), maxResults: z.number().default(5) }),
+    execute: async ({ query, maxResults }) => {
+      const { keylessSearch } = await import("./web-fetch");
+      // Long task texts leak whole sentences into the query; search engines
+      // want keywords, so keep the first 8 words at most.
+      const terms = query.trim().replace(/[""]/g, "").split(/\s+/).slice(0, 8).join(" ");
+      return keylessSearch(terms, Math.min(maxResults ?? 5, 10));
+    },
+  });
+  return tools;
 }
 
 export interface BotToolset {
@@ -67,11 +98,13 @@ export function buildTools(bot: Bot): BotToolset {
   const instructions: string[] = [];
   const capabilities: string[] = [];
 
-  if (bot.tools.webSearch && keys.tavily()) {
+  if (bot.tools.webSearch) {
     Object.assign(tools, webTools());
-    capabilities.push("Search the web (web_search), read pages (read_page) and crawl sites (crawl_site). Cite the URLs you used.");
-  } else if (bot.tools.webSearch) {
-    capabilities.push("Web search is switched on for you, but no Tavily key is set yet, so you can't search right now. Say so if asked.");
+    if (keys.tavily()) {
+      capabilities.push("Search the web (web_search via Tavily), read pages (read_page), crawl sites (crawl_site) and fetch any URL's real text (web_fetch). Cite the URLs you used.");
+    } else {
+      capabilities.push("Search the web for real (web_search via DuckDuckGo, no key needed) and fetch any URL's real text with web_fetch. Cite the URLs you used.");
+    }
   }
   if (bot.tools.memory) {
     Object.assign(tools, memoryTools(bot.id));
@@ -127,7 +160,7 @@ const READ_ONLY_VERB = /^(get|list|search|read|fetch|find|view|show|describe|loo
 export function toolCategory(toolName: string): ToolCategory | null {
   // analyze_data only reads uploads and writes inside data/charts — no
   // external side effects, so it flows like a read.
-  if (["web_search", "read_page", "crawl_site", "ask_user", CODE_MODE_TOOL, "analyze_data"].includes(toolName)) return "read";
+  if (["web_search", "web_fetch", "read_page", "crawl_site", "ask_user", CODE_MODE_TOOL, "analyze_data"].includes(toolName)) return "read";
   // Direct integrations (GitHub, Notion, Slack): lookups flow, writes ask.
   if (/^(github|notion|slack)_/.test(toolName)) {
     return /^(github_get_repo|github_list_issues|github_read_file|notion_search|notion_read_page|slack_list_channels)$/.test(toolName)

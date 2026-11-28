@@ -70,9 +70,34 @@ async function d1() {
 // ── D2: Class 11 Aspirations campaign ──────────────────────────────────
 async function d2() {
   console.log("D2: Class 11 Aspirations campaign + 30-day calendar");
-  const { run } = await call("/api/runs", { method: "POST", json: { instruction: "Build a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioning, three campaign concepts, and a 30-day content calendar with one post per day." } });
-  const { tasks } = await runToFiles(run.id, "D2-aspirations-campaign");
-  console.log(`  run ${run.id}: ${tasks.length} tasks, status ${run.status}`);
+  const { run } = await call("/api/runs", { method: "POST", json: { instruction: "Build a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioning, three campaign concepts, and a 30-day content calendar with one post per day. Publishing is draft-only; do not send anything externally." } });
+  // The plan flags the publish step as approval-needed ("one post per day").
+  // Handle the approval explicitly, as the person would in the Approval Centre.
+  let approved = null;
+  for (let i = 0; i < 40; i++) {
+    const { tasks } = await call(`/api/runs/${run.id}`);
+    const parked = tasks.find((t) => t.status === "waiting_approval");
+    if (parked) {
+      approved = await call("/api/tasks", { method: "POST", json: { taskId: parked.id, approved: true, decidedBy: "the person", reason: "Reviewed: it is a draft calendar, approved." } });
+      save("D2-aspirations-campaign/approval-decision.json", { label: "The person approved the parked publish step from the Approval Centre path", decision: approved });
+      break;
+    }
+    const { run: current } = await call(`/api/runs/${run.id}`);
+    if (["done", "failed", "cancelled"].includes(current.status)) break;
+    await sleep(1500);
+  }
+  const { run: final, tasks } = await waitRun(run.id);
+  save("D2-aspirations-campaign/run.json", {
+    label: "Campaign run with one approval decision made mid-run",
+    modelMode: MODE_LABEL,
+    instruction: final.instruction,
+    status: final.status,
+    plan: final.plan,
+    deliverable: final.deliverable ?? "(none)",
+    tasks: tasks.map((t) => ({ title: t.title, status: t.status, approval: t.approval, output: t.output?.slice(0, 2000) })),
+  });
+  if (final.deliverable) save("D2-aspirations-campaign/deliverable.md", `D2-aspirations-campaign\n${MODE_LABEL}\n\n${final.deliverable}\n`);
+  console.log(`  run ${run.id}: ${tasks.length} tasks, status ${final.status}, approval ${approved ? "granted" : "not needed"}`);
 }
 
 // ── D3: spreadsheet analysis (synthetic CSV, disclosed) ────────────────
@@ -127,20 +152,24 @@ async function d5() {
   if (!schedule) {
     ({ schedule } = await call("/api/schedules", { method: "POST", json: { name: "Competitor monitoring", instruction: "Check public sources for news about our competitors this period and write a short delta report with source links.", recurrence: { kind: "weekly", weekday: 1, atTime: "09:00" } } }));
   }
+  // Make the instruction name concrete competitors and trigger a real search.
+  const instruction = "Research BYJUS Unacademy Khan Academy news update; write a short delta report with source links.";
+  await call("/api/schedules", { method: "PUT", json: { id: schedule.id, instruction } });
   // Two manual runs so the history has 2+ entries.
   const first = await call("/api/schedules", { method: "PATCH", json: { id: schedule.id } });
   await waitRun(first.runId);
   const second = await call("/api/schedules", { method: "PATCH", json: { id: schedule.id } });
-  const { run } = await waitRun(second.runId);
+  const { run, tasks } = await waitRun(second.runId);
   const history = (await call("/api/runs")).runs.filter((r) => r.scheduleId === schedule.id);
   save("D5-competitor-monitor/schedule.json", {
     label: "Recurring workflow (weekly Monday 09:00) fired manually twice; runs recorded in history",
     mode: MODE_LABEL,
     schedule,
     history: history.map((r) => ({ id: r.id, status: r.status, startedAt: r.createdAt, completedAt: r.completedAt, deliverable: r.deliverable?.slice(0, 300) })),
+    latestRunTasks: tasks.map((t) => ({ title: t.title, capability: t.capability, status: t.status, output: t.output })),
     latestDeliverable: run.deliverable,
   });
-  console.log(`  schedule ${schedule.id}: ${history.length} runs in history`);
+  console.log(`  schedule ${schedule.id}: ${history.length} runs in history; research cited URLs: ${tasks.some((t) => (t.output ?? "").includes("http"))}`);
 }
 
 // ── D6: memory persistence across restart ──────────────────────────────

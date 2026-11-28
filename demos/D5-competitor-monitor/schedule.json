@@ -4,7 +4,7 @@
   "schedule": {
     "id": "63d5dc31",
     "name": "Competitor monitoring",
-    "instruction": "Check public sources for news about our named competitors this period: pricing or product changes, launches, hiring signals. Produce a short delta report versus the last check with source links, and flag anything urgent.",
+    "instruction": "Research BYJUS Unacademy Khan Academy news update; write a short delta report with source links.",
     "recurrence": {
       "kind": "weekly",
       "weekday": 1,
@@ -12,9 +12,137 @@
     },
     "enabled": false,
     "nextRunAt": "2026-11-30T03:30:00.000Z",
-    "createdAt": "2026-11-28T06:06:30.196Z"
+    "createdAt": "2026-11-28T06:06:30.196Z",
+    "lastRunAt": "2026-11-28T08:09:03.225Z",
+    "lastStatus": "ok"
   },
   "history": [
+    {
+      "id": "5450f33d",
+      "status": "done",
+      "startedAt": "2026-11-28T08:10:35.392Z",
+      "completedAt": "2026-11-28T08:10:42.413Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "c4957d94",
+      "status": "done",
+      "startedAt": "2026-11-28T08:10:26.372Z",
+      "completedAt": "2026-11-28T08:10:33.695Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "a08c1659",
+      "status": "done",
+      "startedAt": "2026-11-28T08:09:03.618Z",
+      "completedAt": "2026-11-28T08:09:12.930Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "87aee1ef",
+      "status": "done",
+      "startedAt": "2026-11-28T08:08:50.837Z",
+      "completedAt": "2026-11-28T08:09:02.036Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "b341e91e",
+      "status": "done",
+      "startedAt": "2026-11-28T08:06:19.387Z",
+      "completedAt": "2026-11-28T08:06:25.827Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "b5fc25fe",
+      "status": "done",
+      "startedAt": "2026-11-28T08:06:10.349Z",
+      "completedAt": "2026-11-28T08:06:17.552Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "28c4972c",
+      "status": "done",
+      "startedAt": "2026-11-28T08:05:31.269Z",
+      "completedAt": "2026-11-28T08:05:34.923Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "80952f0b",
+      "status": "done",
+      "startedAt": "2026-11-28T08:05:25.840Z",
+      "completedAt": "2026-11-28T08:05:29.980Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "06879cf7",
+      "status": "done",
+      "startedAt": "2026-11-28T08:04:31.602Z",
+      "completedAt": "2026-11-28T08:04:35.670Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "bb475f31",
+      "status": "done",
+      "startedAt": "2026-11-28T08:04:26.181Z",
+      "completedAt": "2026-11-28T08:04:30.273Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "fcbe4b39",
+      "status": "done",
+      "startedAt": "2026-11-28T08:03:09.172Z",
+      "completedAt": "2026-11-28T08:03:15.236Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "367c230a",
+      "status": "done",
+      "startedAt": "2026-11-28T08:03:00.628Z",
+      "completedAt": "2026-11-28T08:03:07.760Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "ef05d30f",
+      "status": "done",
+      "startedAt": "2026-11-28T08:01:25.031Z",
+      "completedAt": "2026-11-28T08:01:31.738Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "6347b57c",
+      "status": "done",
+      "startedAt": "2026-11-28T08:01:16.796Z",
+      "completedAt": "2026-11-28T08:01:23.715Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "8835305e",
+      "status": "done",
+      "startedAt": "2026-11-28T07:59:57.426Z",
+      "completedAt": "2026-11-28T08:00:01.638Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "f3a1e163",
+      "status": "done",
+      "startedAt": "2026-11-28T07:59:51.963Z",
+      "completedAt": "2026-11-28T07:59:56.654Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "8696fdb1",
+      "status": "done",
+      "startedAt": "2026-11-28T07:52:38.504Z",
+      "completedAt": "2026-11-28T07:52:42.665Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
+    {
+      "id": "d699a8bc",
+      "status": "done",
+      "startedAt": "2026-11-28T07:52:32.906Z",
+      "completedAt": "2026-11-28T07:52:37.703Z",
+      "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    },
     {
       "id": "ec5cfb92",
       "status": "done",
@@ -28,6 +156,26 @@
       "startedAt": "2026-11-28T06:16:58.207Z",
       "completedAt": "2026-11-28T06:17:00.466Z",
       "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search"
+    }
+  ],
+  "latestRunTasks": [
+    {
+      "title": "Research and gather evidence",
+      "capability": "research",
+      "status": "succeeded",
+      "output": "Done. The tool returned: {\"provider\":\"wikipedia\",\"results\":[{\"title\":\"Byju's\",\"url\":\"https://en.wikipedia.org/wiki/Byju's\",\"snippet\":\"Byju Raveendran. Course Hero Khan Academy Infinity \n\n*(Mock model. The tool really ran.)*"
+    },
+    {
+      "title": "Draft the deliverable sections",
+      "capability": "writing",
+      "status": "succeeded",
+      "output": "Hi, I'm **Quill**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"*(Mock model. The tool really ran.)*\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+    },
+    {
+      "title": "Consolidate into one deliverable",
+      "capability": "consolidation",
+      "status": "succeeded",
+      "output": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
     }
   ],
   "latestDeliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."

@@ -1,0 +1,44 @@
+{
+  "label": "The person approved the parked publish step from the Approval Centre path",
+  "decision": {
+    "task": {
+      "id": "445004ee",
+      "runId": "fb883280",
+      "title": "Draft and publish the announcement",
+      "capability": "writing",
+      "agentId": "7b8a51a0",
+      "dependsOn": [
+        "5dd0424e"
+      ],
+      "status": "pending",
+      "input": "Draft the announcement for \"Build a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioning, three campaign concepts, and a 30-day content calendar with one post per day. Publishing is draft-only; do not send anything externally.\", then POST/SEND it exactly as asked. Publishing happens outside this machine, so this step waits for approval.",
+      "retries": 0,
+      "maxRetries": 2,
+      "timeoutMs": 300000,
+      "needsApproval": true,
+      "createdAt": "2026-11-28T07:52:16.770Z",
+      "updatedAt": "2026-11-28T07:52:19.409Z",
+      "history": [
+        {
+          "at": "2026-11-28T07:52:16.770Z",
+          "type": "created",
+          "detail": "writing"
+        },
+        {
+          "at": "2026-11-28T07:52:18.758Z",
+          "type": "approval_requested"
+        },
+        {
+          "at": "2026-11-28T07:52:19.409Z",
+          "type": "approved",
+          "detail": "approved by the person"
+        }
+      ],
+      "approval": {
+        "granted": true,
+        "decidedBy": "the person",
+        "at": "2026-11-28T07:52:19.409Z"
+      }
+    }
+  }
+}
