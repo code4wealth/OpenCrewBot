@@ -12,6 +12,11 @@ interface StoredServer {
   id: string;
   name: string;
   url: string;
+  /** "http" (default) speaks streamable HTTP to `url`; "stdio" spawns `command`. */
+  transport?: "http" | "stdio";
+  /** stdio only: executable (must be npx) and its args. No shell is involved. */
+  command?: string;
+  args?: string[];
   /** Sent as `Authorization: Bearer <token>`. */
   token?: string;
   /** Extra headers, e.g. a toolset filter. Values can be secret too. */
@@ -37,8 +42,17 @@ export function serverKey(id: string): string {
   return `mcp_${id}`;
 }
 
-function validate(input: { name?: string; url?: string }) {
+function validate(input: { name?: string; url?: string; transport?: string; command?: string; args?: string[] }) {
   if (!input.name?.trim()) throw new InputError("Give the server a name.");
+  if (input.transport === "stdio") {
+    // Only allow npx-launched official @modelcontextprotocol servers: no shell,
+    // no arbitrary binaries, args passed as an array.
+    if (input.command !== "npx") throw new InputError("stdio servers must launch via npx.");
+    const first = input.args?.[0] ?? "";
+    if (!first.startsWith("@modelcontextprotocol/")) throw new InputError("Only official @modelcontextprotocol/* servers are allowed.");
+    if ((input.args ?? []).some((a) => /[&|><;"]/.test(a))) throw new InputError("Args contain shell characters.");
+    return;
+  }
   try {
     const url = new URL(input.url ?? "");
     if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname)) {
@@ -50,12 +64,15 @@ function validate(input: { name?: string; url?: string }) {
   }
 }
 
-export async function addServer(input: { name: string; url: string; token?: string; headers?: Record<string, string> }): Promise<McpServer> {
+export async function addServer(input: { name: string; url?: string; transport?: "http" | "stdio"; command?: string; args?: string[]; token?: string; headers?: Record<string, string> }): Promise<McpServer> {
   validate(input);
   const server: StoredServer = {
     id: randomUUID().slice(0, 6),
     name: input.name.trim().slice(0, 40),
-    url: input.url.trim(),
+    url: input.url?.trim() ?? "stdio://local",
+    transport: input.transport === "stdio" ? "stdio" : "http",
+    command: input.transport === "stdio" ? input.command : undefined,
+    args: input.transport === "stdio" ? input.args : undefined,
     token: input.token?.trim() || undefined,
     headers: Object.fromEntries(Object.entries(input.headers ?? {}).filter(([k, v]) => k.trim() && v.trim())),
   };
@@ -77,12 +94,14 @@ function clientFor(servers: StoredServer[], id: string): MCPClient {
     servers: Object.fromEntries(
       servers.map((s) => [
         serverKey(s.id),
-        {
-          url: new URL(s.url),
-          requestInit: {
-            headers: { ...(s.headers ?? {}), ...(s.token ? { Authorization: `Bearer ${s.token}` } : {}) },
-          },
-        },
+        s.transport === "stdio"
+          ? { command: s.command!, args: s.args ?? [] }
+          : {
+              url: new URL(s.url),
+              requestInit: {
+                headers: { ...(s.headers ?? {}), ...(s.token ? { Authorization: `Bearer ${s.token}` } : {}) },
+              },
+            },
       ]),
     ),
   });
