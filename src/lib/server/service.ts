@@ -56,7 +56,7 @@ async function seed() {
     color: "#2f7df6",
     model: DEFAULT_MODEL,
     tools: { ...tools, codeMode: true },
-    approval: "ask",
+    approval: "ask_first",
     pinned: true,
   });
   const quill = await createBot({
@@ -69,7 +69,7 @@ async function seed() {
     color: "#e0663d",
     model: DEFAULT_MODEL,
     tools: { ...tools, webSearch: false },
-    approval: "ask",
+    approval: "ask_first",
     pinned: false,
   });
   const atlas = await createBot({
@@ -82,7 +82,7 @@ async function seed() {
     color: "#1f9d6b",
     model: DEFAULT_MODEL,
     tools,
-    approval: "ask",
+    approval: "ask_first",
     pinned: false,
   });
   await createRoom({

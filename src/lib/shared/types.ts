@@ -53,7 +53,10 @@ export interface Bot {
   tools: BotTools;
   /** Connection ids this bot may use: `composio:<toolkit>` or `mcp:<serverId>`. */
   connections: string[];
-  approval: ApprovalMode;
+  /** Permission level (PRD FR-G1). Legacy rows with "ask" normalize to "ask_first". */
+  approval: PermissionLevel;
+  /** Tool name prefixes that skip the ask in `controlled` mode. Empty: sensitive tools ask. */
+  allowList?: string[];
   pinned: boolean;
   createdAt: string;
 }
@@ -198,6 +201,32 @@ export interface ConnectionOption {
   name: string;
   kind: "composio" | "mcp";
   logo?: string;
+}
+
+// ── approvals (PRD module G) ────────────────────────────────────────────
+
+export type ApprovalStatus = "pending" | "approved" | "rejected" | "expired";
+
+export interface PendingApproval {
+  id: string;
+  botId?: string;
+  botName?: string;
+  /** Tool about to run, e.g. "mcp_github_create_issue" or a task action. */
+  tool: string;
+  /** Human-readable one-liner of what would happen. */
+  preview: string;
+  /** Truncated args for display; never contains secrets. */
+  argsPreview?: string;
+  level: PermissionLevel;
+  status: ApprovalStatus;
+  /** Linked orchestration task, when the gate is parking a task. */
+  taskId?: string;
+  runId?: string;
+  conversationId?: string;
+  requestedAt: string;
+  decidedAt?: string;
+  decidedBy?: string;
+  reason?: string;
 }
 
 // ── execution engine (PRD module D) ─────────────────────────────────────

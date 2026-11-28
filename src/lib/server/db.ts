@@ -2,7 +2,15 @@
 // its own store (mastra.db) for each bot's model-facing thread history.
 import { createClient, type Client } from "@libsql/client";
 import { APP_DB_URL } from "./config";
-import type { Bot, ChatMessage, ConversationId, Room, RunRecord, TaskRecord } from "@/lib/shared/types";
+import type {
+  Bot,
+  ChatMessage,
+  ConversationId,
+  PendingApproval,
+  Room,
+  RunRecord,
+  TaskRecord,
+} from "@/lib/shared/types";
 
 // Cached across hot reloads, together with the file it points at, so a
 // changed database path opens a fresh connection instead of reusing one
@@ -10,7 +18,7 @@ import type { Bot, ChatMessage, ConversationId, Room, RunRecord, TaskRecord } fr
 const g = globalThis as unknown as { __opencrewbotDb?: { url: string; schema?: number; client: Promise<Client> } };
 
 /** Bump when a table is added, so a hot-reloaded server re-runs the CREATE statements. */
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 async function open(): Promise<Client> {
   const db = createClient({ url: APP_DB_URL });
@@ -61,6 +69,13 @@ async function open(): Promise<Client> {
         data TEXT NOT NULL
       )`,
       "CREATE INDEX IF NOT EXISTS tasks_by_run ON tasks (run_id, created_at)",
+      `CREATE TABLE IF NOT EXISTS approvals (
+        id TEXT PRIMARY KEY,
+        status TEXT NOT NULL,
+        requested_at TEXT NOT NULL,
+        data TEXT NOT NULL
+      )`,
+      "CREATE INDEX IF NOT EXISTS approvals_by_status ON approvals (status, requested_at)",
       `CREATE TABLE IF NOT EXISTS audit_log (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         at TEXT NOT NULL,
@@ -102,9 +117,13 @@ export async function setSetting(key: string, value: unknown): Promise<void> {
 
 /** Fill in fields added after a bot was saved, so older rows keep working. */
 function normalizeBot(raw: Bot): Bot {
+  // "ask" was the pre-2.0 name of ask_first; stored rows may still say it.
+  const approval = (raw as { approval: string }).approval === "ask" ? "ask_first" : raw.approval;
   return {
     ...raw,
     connections: raw.connections ?? [],
+    approval,
+    allowList: raw.allowList ?? [],
   };
 }
 
@@ -272,6 +291,31 @@ export async function listTaskRows(runId?: string): Promise<TaskRecord[]> {
       })
     : await (await db()).execute("SELECT data FROM tasks ORDER BY created_at DESC LIMIT 500");
   return rows.rows.map((r) => JSON.parse(String(r.data)) as TaskRecord);
+}
+
+// ── approval queue (persisted, so pending asks survive a restart) ───────
+
+export async function saveApproval(approval: PendingApproval): Promise<void> {
+  await (await db()).execute({
+    sql: `INSERT INTO approvals (id, status, requested_at, data) VALUES (?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET status = excluded.status, data = excluded.data`,
+    args: [approval.id, approval.status, approval.requestedAt, JSON.stringify(approval)],
+  });
+}
+
+export async function getApproval(id: string): Promise<PendingApproval | null> {
+  const rows = await (await db()).execute({ sql: "SELECT data FROM approvals WHERE id = ?", args: [id] });
+  return rows.rows[0] ? (JSON.parse(String(rows.rows[0].data)) as PendingApproval) : null;
+}
+
+export async function listApprovals(status?: PendingApproval["status"], limit = 100): Promise<PendingApproval[]> {
+  const rows = status
+    ? await (await db()).execute({
+        sql: "SELECT data FROM approvals WHERE status = ? ORDER BY requested_at DESC LIMIT ?",
+        args: [status, limit],
+      })
+    : await (await db()).execute({ sql: "SELECT data FROM approvals ORDER BY requested_at DESC LIMIT ?", args: [limit] });
+  return rows.rows.map((r) => JSON.parse(String(r.data)) as PendingApproval);
 }
 
 // ── audit log (append-only; module G reads it, nothing ever updates it) ─

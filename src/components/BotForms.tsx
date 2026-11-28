@@ -21,7 +21,7 @@ function blankBot(defaultModel: string): BotInput {
     color: BOT_COLORS[Math.floor(Math.random() * BOT_COLORS.length)],
     model: defaultModel,
     tools: { webSearch: true, memory: true, codeMode: false, browser: false, askUser: true },
-    approval: "ask",
+    approval: "ask_first",
     pinned: false,
   };
 }
@@ -187,7 +187,8 @@ export function BotForm({ bot, onDone }: { bot?: Bot; onDone?: (bot: Bot) => voi
             value={form.approval}
             onChange={(v) => set("approval", v)}
             options={[
-              { value: "ask", label: "Ask first", hint: "Browser actions wait for your OK." },
+              { value: "ask_first", label: "Ask first", hint: "Every external action waits for your OK." },
+              { value: "controlled", label: "Controlled", hint: "Lookups run freely; anything else waits for your OK unless it's on the allow-list." },
               { value: "full", label: "Full access", hint: "Acts without asking." },
             ]}
           />

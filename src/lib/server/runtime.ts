@@ -19,6 +19,7 @@ import { announceLiveView, createSession, releaseSession } from "./browserbase";
 import { buildConnectorTools, connectionsVersion } from "./connectors";
 import { systemPrompt } from "./prompt";
 import { buildTools, toolCategory, toolLabel, toolPreview, toolSources } from "./tools";
+import { auditWrapTools } from "./permission-gate";
 
 // ── shared state that must survive Next.js hot reloads ─────────────────
 
@@ -99,6 +100,13 @@ async function buildRuntime(bot: Bot): Promise<BotRuntime> {
   const builtIn = buildTools(bot);
   const connectors = await buildConnectorTools(bot, `bot-${bot.id}-${Date.now()}`);
   const capabilities = [...builtIn.capabilities, ...connectors.capabilities];
+  // Every real external call (MCP, Composio) passes through the audit log.
+  const gatedConnectors = auditWrapTools(connectors.tools, {
+    botId: bot.id,
+    botName: bot.name,
+    level: bot.approval,
+    allowList: bot.allowList,
+  });
   const agent = new Agent({
     id: `bot-${bot.id}`,
     name: bot.name,
@@ -106,7 +114,7 @@ async function buildRuntime(bot: Bot): Promise<BotRuntime> {
     // The chain is built from the latest bot on every call, so a model (or
     // fallback) switch applies to the next reply without dropping sessions.
     model: isMock() ? createMockModel(bot.name) : () => modelChain(holder.bot.modelConfig, holder.bot.model),
-    tools: { ...connectors.tools, ...builtIn.tools },
+    tools: { ...gatedConnectors, ...builtIn.tools },
     memory,
   });
   const browser = await createBrowser(bot);
