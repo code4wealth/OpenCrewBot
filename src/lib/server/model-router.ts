@@ -63,7 +63,7 @@ export function refConfigured(ref: string): boolean {
     case "anthropic":
       return Boolean(process.env.ANTHROPIC_API_KEY);
     case "google":
-      return Boolean(process.env.GOOGLE_API_KEY);
+      return Boolean(process.env.GOOGLE_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY);
     case "openai":
       return Boolean(process.env.OPENAI_API_KEY);
     default:

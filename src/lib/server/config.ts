@@ -43,7 +43,7 @@ export function modelProviderKeys(): Array<() => boolean> {
   return [
     () => keys.nebius(),
     () => Boolean(process.env.ANTHROPIC_API_KEY),
-    () => Boolean(process.env.GOOGLE_API_KEY),
+    () => Boolean(process.env.GOOGLE_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY),
     () => Boolean(process.env.OPENAI_API_KEY),
     () => Boolean(process.env.OPENAI_COMPATIBLE_API_KEY) && Boolean(process.env.OPENAI_COMPATIBLE_BASE_URL),
     // Ollama and friends usually need no key, so the base URL alone counts.
@@ -70,7 +70,7 @@ function providerStatuses(): ProviderStatus[] {
       configured: Boolean(process.env.ANTHROPIC_API_KEY),
       envKeys: ["ANTHROPIC_API_KEY"],
     },
-    { id: "google", label: "Google", kind: "registry", configured: Boolean(process.env.GOOGLE_API_KEY), envKeys: ["GOOGLE_API_KEY"] },
+    { id: "google", label: "Google", kind: "registry", configured: Boolean(process.env.GOOGLE_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY), envKeys: ["GOOGLE_API_KEY or GOOGLE_GENERATIVE_AI_API_KEY"] },
     { id: "openai", label: "OpenAI", kind: "registry", configured: Boolean(process.env.OPENAI_API_KEY), envKeys: ["OPENAI_API_KEY"] },
     {
       id: "openai-compatible",

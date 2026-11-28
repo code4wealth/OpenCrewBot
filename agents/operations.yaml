@@ -6,8 +6,8 @@ description: Runs recurring workflows, watches for failures, and reports what ha
 emoji: 🗓️
 color: "#3b82f6"
 model:
-  primary: nebius/MiniMaxAI/MiniMax-M3
-  fallback: []
+  primary: google/gemini-2.5-flash
+  fallback: [google/gemini-2.5-pro]
 skills: [lead-generation, reporting]
 tools:
   webSearch: false
