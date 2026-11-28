@@ -63,3 +63,9 @@ All demo headers read `MODE: MOCK-MODEL … WEB: REAL`. The scripted model's nar
 - D6 live: agent reply before/after hand-corrected memory differs exactly as corrected (step6-reply1/2.json).
 - Unseen-business rehearsal: coffee subscription — NL agents, room, LLM plan (2 parallel tasks), mid-run memory edit + interruption, consolidated brief opening with the mid-run tagline (`demos/rehearsal.md`).
 - Engine fixes found and tested by live use: plan-key→task-id remap regression test, deadlock on failed deps, parking race — all covered in `tests/task-engine.test.ts` + `tests/orchestrator.test.ts` (76/76).
+
+## Close-out addendum (2026-11-29)
+- Model-defaults migration verified live: Scout + Chief of Staff reply on `google/gemini-3-flash-preview` with real tokens and no mock text on fresh threads (`demos/model-defaults-verification.json`). Regression test added (77/77).
+- UI fixes verified in-browser: LIVE/MOCK chip next to the model, room/MCP duplicate cleanup, hydration warning suppressed.
+- 4 screenshots captured into docs/screenshots/ and embedded in README.
+- Groq fallback: verified live earlier (qwen3.8-27b), later HTTP 403 from this network - see LIMITATIONS #12.

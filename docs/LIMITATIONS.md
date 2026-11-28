@@ -11,3 +11,5 @@
 10. **Mock planner is keyword-based** — in mock mode plans come from a deterministic heuristic (labelled `[MOCK]`), so unusual phrasings may produce generic plans until a real key is set.
 
 11. **MCP over HTTP**: the app's Mastra client listed 0 tools via a streamable-HTTP gateway; the **stdio** transport (official @modelcontextprotocol servers via npx) is the shipped, verified path.
+
+12. **Groq fallback intermittent (2026-11-29)**: the Groq API started returning HTTP 403 "Access denied" from this network (it worked earlier the same day - the model was verified live). The key may be network-gated or rate-limited; the fallback chain degrades gracefully since the two Gemini models are tried first. `pnpm preflight` reports Groq PASS/FAIL before a demo.
