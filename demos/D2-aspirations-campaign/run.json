@@ -1,0 +1,66 @@
+{
+  "label": "D2-aspirations-campaign",
+  "modelMode": "[MOCK] — no model key is configured, so agent text comes from the scripted mock model. The orchestration, task engine, approvals, memory and files are real.",
+  "instruction": "Build a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioning, three campaign concepts, and a 30-day content calendar with one post per day.",
+  "status": "running",
+  "plan": {
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Research and gather evidence",
+        "capability": "research",
+        "agent": "Scout",
+        "depends_on": [],
+        "needs_approval": false,
+        "input": "Research what this instruction needs and report findings with sources: \"Build a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioning, three campaign concepts, and a 30-day content calendar with one post per day.\". Cite the URLs you used; mark anything you couldn't verify."
+      },
+      {
+        "id": "t2",
+        "title": "Draft and publish the announcement",
+        "capability": "writing",
+        "agent": "Quill",
+        "depends_on": [
+          "t1"
+        ],
+        "needs_approval": true,
+        "input": "Draft the announcement for \"Build a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioning, three campaign concepts, and a 30-day content calendar with one post per day.\", then POST/SEND it exactly as asked. Publishing happens outside this machine, so this step waits for approval."
+      },
+      {
+        "id": "t3",
+        "title": "Consolidate into one deliverable",
+        "capability": "consolidation",
+        "agent": "Chief of Staff",
+        "depends_on": [
+          "t1",
+          "t2"
+        ],
+        "needs_approval": false,
+        "input": "Merge every task output below into ONE deliverable that answers the original instruction, with a short executive summary and source references: \"Build a marketing campaign for MeetUniversity's Class 11 Aspirations program: audience research, positioning, three campaign concepts, and a 30-day content calendar with one post per day.\"."
+      }
+    ],
+    "source": "heuristic"
+  },
+  "deliverable": "(none)",
+  "tasks": [
+    {
+      "title": "Research and gather evidence",
+      "capability": "research",
+      "status": "succeeded",
+      "retries": 0,
+      "output": "Hi, I'm **Scout**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"- Numbers on slides must carry their source.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+    },
+    {
+      "title": "Draft and publish the announcement",
+      "capability": "writing",
+      "status": "waiting_approval",
+      "retries": 0
+    },
+    {
+      "title": "Consolidate into one deliverable",
+      "capability": "consolidation",
+      "status": "succeeded",
+      "retries": 0,
+      "output": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+    }
+  ]
+}

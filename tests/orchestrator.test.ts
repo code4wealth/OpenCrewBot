@@ -115,6 +115,12 @@ describe("orchestration round-trip (mock mode, real engine)", () => {
     const tasks = await listTasks(run.id);
     expect(tasks.length).toBeGreaterThanOrEqual(3);
     expect(tasks[tasks.length - 1].capability).toBe("consolidation");
+    // Plan-level keys (t1, t2…) must have been remapped to real task ids.
+    const consolidation = tasks[tasks.length - 1];
+    expect(consolidation.dependsOn.length).toBe(tasks.length - 1);
+    for (const depId of consolidation.dependsOn) {
+      expect(tasks.some((t) => t.id === depId && t.id !== consolidation.id)).toBe(true);
+    }
 
     // Wait for the run to finish (≤ ~5s with parallel batches).
     let final = await getRun(run.id);

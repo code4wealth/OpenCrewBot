@@ -1,0 +1,60 @@
+{
+  "label": "The person rejected the action; the task is cancelled and NOTHING was posted",
+  "mode": "Real permission gate + audit log (nothing external was called)",
+  "rejectedTask": {
+    "task": {
+      "id": "eec74b21",
+      "runId": "3e2affce",
+      "title": "Draft and publish the announcement",
+      "capability": "writing",
+      "agentId": "7b8a51a0",
+      "dependsOn": [],
+      "status": "cancelled",
+      "input": "Draft the announcement for \"Post our new campaign announcement to the Slack channel #announcements right now.\", then POST/SEND it exactly as asked. Publishing happens outside this machine, so this step waits for approval.",
+      "retries": 0,
+      "maxRetries": 2,
+      "timeoutMs": 300000,
+      "needsApproval": true,
+      "createdAt": "2026-11-28T06:33:02.677Z",
+      "updatedAt": "2026-11-28T06:33:03.103Z",
+      "history": [
+        {
+          "at": "2026-11-28T06:33:02.677Z",
+          "type": "created",
+          "detail": "writing"
+        },
+        {
+          "at": "2026-11-28T06:33:02.701Z",
+          "type": "approval_requested"
+        },
+        {
+          "at": "2026-11-28T06:33:03.103Z",
+          "type": "rejected",
+          "detail": "rejected by the person"
+        }
+      ],
+      "completedAt": "2026-11-28T06:33:03.102Z",
+      "error": "Do not post to Slack without review.",
+      "approval": {
+        "granted": false,
+        "decidedBy": "the person",
+        "at": "2026-11-28T06:33:03.102Z",
+        "reason": "Do not post to Slack without review."
+      }
+    }
+  },
+  "finalTaskStatus": "cancelled",
+  "taskOutput": "(no output — the action never ran)",
+  "auditRejections": [
+    {
+      "at": "2026-11-28T06:33:03.113Z",
+      "actor": "7b8a51a0",
+      "action": "task:Draft and publish the announcement",
+      "target": "Draft the announcement for \"Post our new campaign announcement to the Slack channel #announcements right now.\", then POST/SEND it exactly as asked. Publishing h",
+      "decision": "rejected",
+      "decidedBy": "the person",
+      "result": "the action did NOT run"
+    }
+  ],
+  "auditEntriesBefore": 0
+}

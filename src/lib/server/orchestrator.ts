@@ -149,6 +149,8 @@ function heuristicPlan(instruction: string, roster: Bot[]): Plan {
 
   let n = 0;
   const nextId = () => `t${++n}`;
+  // Anything that would act outside this machine asks first (FR-G1 / PRD A1).
+  const needsApproval = /post|send|publish|tweet|email out|create issue|open pr|slack|notion page|calendar invite|dm\b/.test(text);
   if (wantsResearch) {
     tasks.push({
       id: nextId(),
@@ -174,12 +176,14 @@ function heuristicPlan(instruction: string, roster: Bot[]): Plan {
   if (wantsWriting || (!wantsResearch && !wantsAnalysis)) {
     tasks.push({
       id: nextId(),
-      title: "Draft the deliverable sections",
+      title: needsApproval ? "Draft and publish the announcement" : "Draft the deliverable sections",
       capability: "writing",
       agent: writer.name,
       depends_on: tasks.length ? [tasks[tasks.length - 1].id] : [],
-      needs_approval: false,
-      input: `Draft the work this instruction asks for: "${instruction}".`,
+      needs_approval: needsApproval,
+      input: needsApproval
+        ? `Draft the announcement for "${instruction}", then POST/SEND it exactly as asked. Publishing happens outside this machine, so this step waits for approval.`
+        : `Draft the work this instruction asks for: "${instruction}".`,
     });
   }
   tasks.push({
@@ -238,6 +242,7 @@ export async function validatePlan(plan: Plan, roster: Bot[]): Promise<TaskDraft
     const direct = byName.get(t.agent.toLowerCase());
     const bot = direct ?? (await agentForCapability(t.capability, roster));
     drafts.push({
+      key: t.id,
       title: t.title,
       capability: t.capability,
       agentId: bot.id,

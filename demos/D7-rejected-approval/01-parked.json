@@ -1,0 +1,31 @@
+{
+  "label": "A task that would act outside this machine parks in waiting_approval",
+  "mode": "[MOCK] — no model key is configured, so agent text comes from the scripted mock model. The orchestration, task engine, approvals, memory and files are real.",
+  "task": {
+    "id": "eec74b21",
+    "runId": "3e2affce",
+    "title": "Draft and publish the announcement",
+    "capability": "writing",
+    "agentId": "7b8a51a0",
+    "dependsOn": [],
+    "status": "waiting_approval",
+    "input": "Draft the announcement for \"Post our new campaign announcement to the Slack channel #announcements right now.\", then POST/SEND it exactly as asked. Publishing happens outside this machine, so this step waits for approval.",
+    "retries": 0,
+    "maxRetries": 2,
+    "timeoutMs": 300000,
+    "needsApproval": true,
+    "createdAt": "2026-11-28T06:33:02.677Z",
+    "updatedAt": "2026-11-28T06:33:02.702Z",
+    "history": [
+      {
+        "at": "2026-11-28T06:33:02.677Z",
+        "type": "created",
+        "detail": "writing"
+      },
+      {
+        "at": "2026-11-28T06:33:02.701Z",
+        "type": "approval_requested"
+      }
+    ]
+  }
+}

@@ -349,6 +349,9 @@ export interface TaskDraft {
   title: string;
   capability: string;
   agentId: string;
+  /** Stable plan-level key; `dependsOn` entries reference these keys and are
+   * remapped to real task ids when the tasks are created. */
+  key?: string;
   dependsOn?: string[];
   input: string;
   needsApproval?: boolean;

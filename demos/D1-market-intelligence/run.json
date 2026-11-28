@@ -1,0 +1,48 @@
+{
+  "label": "D1-market-intelligence",
+  "modelMode": "[MOCK] — no model key is configured, so agent text comes from the scripted mock model. The orchestration, task engine, approvals, memory and files are real.",
+  "instruction": "Research the online test-prep market for MeetUniversity (Aspirations, Study Abroad, School Partnerships), compare 2-3 competitors with sources, and produce a market intelligence report with a comparison table and opportunities.",
+  "status": "done",
+  "plan": {
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Research and gather evidence",
+        "capability": "research",
+        "agent": "Scout",
+        "depends_on": [],
+        "needs_approval": false,
+        "input": "Research what this instruction needs and report findings with sources: \"Research the online test-prep market for MeetUniversity (Aspirations, Study Abroad, School Partnerships), compare 2-3 competitors with sources, and produce a market intelligence report with a comparison table and opportunities.\". Cite the URLs you used; mark anything you couldn't verify."
+      },
+      {
+        "id": "t2",
+        "title": "Consolidate into one deliverable",
+        "capability": "consolidation",
+        "agent": "Chief of Staff",
+        "depends_on": [
+          "t1"
+        ],
+        "needs_approval": false,
+        "input": "Merge every task output below into ONE deliverable that answers the original instruction, with a short executive summary and source references: \"Research the online test-prep market for MeetUniversity (Aspirations, Study Abroad, School Partnerships), compare 2-3 competitors with sources, and produce a market intelligence report with a comparison table and opportunities.\"."
+      }
+    ],
+    "source": "heuristic"
+  },
+  "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run.",
+  "tasks": [
+    {
+      "title": "Research and gather evidence",
+      "capability": "research",
+      "status": "succeeded",
+      "retries": 0,
+      "output": "Hi, I'm **Scout**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"- Distinguish \"broken\" from \"works but risky\".\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+    },
+    {
+      "title": "Consolidate into one deliverable",
+      "capability": "consolidation",
+      "status": "succeeded",
+      "retries": 0,
+      "output": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+    }
+  ]
+}

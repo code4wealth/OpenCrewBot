@@ -1,0 +1,67 @@
+{
+  "label": "D4-github-review/improvement-plan-run",
+  "modelMode": "[MOCK] — no model key is configured, so agent text comes from the scripted mock model. The orchestration, task engine, approvals, memory and files are real.",
+  "instruction": "Inspect the Studio1-OSS/OpenCrewBot repository (see repo metadata below) and propose a prioritized improvement plan: bugs, missing tests, docs gaps. Any change that writes to the repo needs approval first.",
+  "status": "done",
+  "plan": {
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Analyse the numbers",
+        "capability": "analysis",
+        "agent": "Data Analyst",
+        "depends_on": [],
+        "needs_approval": false,
+        "input": "Analyse the data this instruction refers to and report the calculations, trends and recommendations: \"Inspect the Studio1-OSS/OpenCrewBot repository (see repo metadata below) and propose a prioritized improvement plan: bugs, missing tests, docs gaps. Any change that writes to the repo needs approval first.\"."
+      },
+      {
+        "id": "t2",
+        "title": "Draft the deliverable sections",
+        "capability": "writing",
+        "agent": "Quill",
+        "depends_on": [
+          "t1"
+        ],
+        "needs_approval": false,
+        "input": "Draft the work this instruction asks for: \"Inspect the Studio1-OSS/OpenCrewBot repository (see repo metadata below) and propose a prioritized improvement plan: bugs, missing tests, docs gaps. Any change that writes to the repo needs approval first.\"."
+      },
+      {
+        "id": "t3",
+        "title": "Consolidate into one deliverable",
+        "capability": "consolidation",
+        "agent": "Chief of Staff",
+        "depends_on": [
+          "t1",
+          "t2"
+        ],
+        "needs_approval": false,
+        "input": "Merge every task output below into ONE deliverable that answers the original instruction, with a short executive summary and source references: \"Inspect the Studio1-OSS/OpenCrewBot repository (see repo metadata below) and propose a prioritized improvement plan: bugs, missing tests, docs gaps. Any change that writes to the repo needs approval first.\"."
+      }
+    ],
+    "source": "heuristic"
+  },
+  "deliverable": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run.",
+  "tasks": [
+    {
+      "title": "Analyse the numbers",
+      "capability": "analysis",
+      "status": "succeeded",
+      "retries": 0,
+      "output": "Hi, I'm **Data Analyst**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"- Distinguish \"broken\" from \"works but risky\".\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+    },
+    {
+      "title": "Draft the deliverable sections",
+      "capability": "writing",
+      "status": "succeeded",
+      "retries": 0,
+      "output": "Hi, I'm **Quill**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"- Cite sources; never invent pricing.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+    },
+    {
+      "title": "Consolidate into one deliverable",
+      "capability": "consolidation",
+      "status": "succeeded",
+      "retries": 0,
+      "output": "Hi, I'm **Chief of Staff**, running on the *mock model* because no `NEBIUS_API_KEY` is set yet.\n\nYou said: \"Merge the inputs into ONE deliverable: an executive summary first, then the substance, then sources. Don't repeat every detail — synthesise.\"\n\nTry `remember that I like short answers`, `search for Nebius Token Factory`, or `ask me something` to see tools run."
+    }
+  ]
+}

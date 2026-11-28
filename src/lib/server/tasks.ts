@@ -87,6 +87,9 @@ export async function createRun(input: { title: string; instruction: string; con
 export async function addTasks(runId: string, drafts: TaskDraft[]): Promise<TaskRecord[]> {
   const created: TaskRecord[] = [];
   const now = new Date().toISOString();
+  // Phase 1: create every task (deps empty). Phase 2: remap plan-level keys
+  // ("t1"…) to the real task ids, so dependency links actually point at tasks.
+  const byKey = new Map<string, string>();
   for (const draft of drafts) {
     const task: TaskRecord = {
       id: randomUUID().slice(0, 8),
@@ -94,8 +97,8 @@ export async function addTasks(runId: string, drafts: TaskDraft[]): Promise<Task
       title: draft.title.trim().slice(0, 200),
       capability: draft.capability,
       agentId: draft.agentId,
-      dependsOn: [...new Set(draft.dependsOn ?? [])],
-      status: draft.needsApproval ? "pending" : "pending",
+      dependsOn: [],
+      status: "pending",
       input: draft.input,
       retries: 0,
       maxRetries: draft.maxRetries ?? DEFAULT_MAX_RETRIES,
@@ -107,6 +110,15 @@ export async function addTasks(runId: string, drafts: TaskDraft[]): Promise<Task
     };
     await saveTaskRow(task);
     created.push(task);
+    if (draft.key) byKey.set(draft.key, task.id);
+  }
+  for (let i = 0; i < drafts.length; i++) {
+    const draft = drafts[i];
+    // Only deps that map to a task created in this batch are kept; plan
+    // validation already rejects unknown ids, and re-plans make fresh keys.
+    const kept = [...new Set((draft.dependsOn ?? []).map((k) => byKey.get(k)).filter((id): id is string => Boolean(id)))];
+    await patchTask(created[i].id, { dependsOn: kept });
+    created[i].dependsOn = kept;
   }
   announce(runId);
   return created;
@@ -173,24 +185,30 @@ export const isCancelled = (runId: string) => cancelledRuns.has(runId);
 
 // ── approval hand-off (the queue itself lives in module G) ──────────────
 
-/** A parked task got a decision: approve → runnable again; reject → cancelled. */
+/** A parked task got a decision: approve → runnable again; reject → cancelled.
+ * Every decision lands in the append-only audit log (FR-G2). */
 export async function decideTaskApproval(taskId: string, approved: boolean, decidedBy: string, reason?: string): Promise<TaskRecord | null> {
   const task = await getTaskRow(taskId);
   if (!task || task.status !== "waiting_approval") return null;
+  const { audit } = await import("./permission-gate");
   if (approved) {
-    return patchTask(taskId, {
+    const result = await patchTask(taskId, {
       status: "pending",
       approval: { granted: true, decidedBy, at: new Date().toISOString() },
       history: { at: new Date().toISOString(), type: "approved", detail: `approved by ${decidedBy}` },
     });
+    await audit({ botId: task.agentId, tool: `task:${task.title}`, preview: task.input.slice(0, 160), decision: "approved", decidedBy, result: "the task may run", runId: task.runId, taskId: task.id });
+    return result;
   }
-  return patchTask(taskId, {
+  const result = await patchTask(taskId, {
     status: "cancelled",
     completedAt: new Date().toISOString(),
     error: reason ?? "Action rejected by the person.",
     approval: { granted: false, decidedBy, at: new Date().toISOString(), reason },
     history: { at: new Date().toISOString(), type: "rejected", detail: `rejected by ${decidedBy}` },
   });
+  await audit({ botId: task.agentId, tool: `task:${task.title}`, preview: task.input.slice(0, 160), decision: "rejected", decidedBy, result: "the action did NOT run", runId: task.runId, taskId: task.id });
+  return result;
 }
 
 // ── running one attempt ────────────────────────────────────────────────
