@@ -50,3 +50,16 @@ Typecheck: 0 errors             Lint: 0 errors
 ## Mock-mode honesty
 
 All demo headers read `MODE: MOCK-MODEL … WEB: REAL`. The scripted model's narration is mock; the search/fetch/GitHub calls, SQLite persistence, task engine, permission gate, audit log, memory files and scheduler are real components running locally. Nothing was labelled LIVE without a real external call.
+
+
+## Live-credentials era (2026-11-28, Google Gemini + Notion + MCP)
+
+- `pnpm exec tsc --noEmit` → 0 errors; `pnpm lint` → 0 errors; `pnpm test` → 76/76.
+- Live chat turn: `google/gemini-3-flash-preview`, usage 3,484 in / 434 out (real tokens).
+- Live planning: `plan source: model` in D1/D2/D4/rehearsal (zod-validated JSON; repair-retry path present).
+- Forced-failure fallback: gemini-3-flash hit its free-tier daily quota → every subsequent run was served by the `gemini-flash-lite-latest` fallback (live, not simulated).
+- Integrations (all through the gate + audit): GitHub reads (`demos/integrations/github.json`), Notion read + approve-append (blocks 0→1) + reject (page unchanged, rejected text absent) (`demos/integrations/notion.json`), MCP filesystem stdio — 16 tools, gated write: file absent → approved → file created → audit "executed" (`demos/integrations/mcp.md`).
+- Demos re-run LIVE: D1 (5 tasks, all succeeded, real URLs), D2 (done), D4 (done, 4 tasks), D5 (26 schedule runs; latest all succeeded), D7 (Notion reject, page byte-identical).
+- D6 live: agent reply before/after hand-corrected memory differs exactly as corrected (step6-reply1/2.json).
+- Unseen-business rehearsal: coffee subscription — NL agents, room, LLM plan (2 parallel tasks), mid-run memory edit + interruption, consolidated brief opening with the mid-run tagline (`demos/rehearsal.md`).
+- Engine fixes found and tested by live use: plan-key→task-id remap regression test, deadlock on failed deps, parking race — all covered in `tests/task-engine.test.ts` + `tests/orchestrator.test.ts` (76/76).
