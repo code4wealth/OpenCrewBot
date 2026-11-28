@@ -23,9 +23,10 @@ function memoryTools(botId: string): ToolsInput {
       inputSchema: z.object({
         note: z.string().min(1).describe("The fact, as one short sentence."),
         section: z.string().optional().describe("Optional heading to file it under, e.g. 'About the person' or 'Projects'."),
+        why: z.string().optional().describe("Why this is worth remembering (one clause)."),
       }),
-      execute: async ({ note, section }) => {
-        appendMemory(botId, note, section);
+      execute: async ({ note, section, why }) => {
+        appendMemory(botId, note, section, why);
         publish({ type: "memory-changed", botId });
         return { saved: true };
       },

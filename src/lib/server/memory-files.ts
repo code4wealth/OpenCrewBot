@@ -75,9 +75,15 @@ export function memoryForPrompt(botId: string): { text: string; truncated: boole
   return { text: text.trim(), truncated: text.length < full.trimEnd().length };
 }
 
-export function appendMemory(botId: string, note: string, section?: string): string {
-  const today = new Date().toISOString().slice(0, 10);
-  const line = `- ${note.trim().replace(/\n+/g, " ")} _(${today})_`;
+/** Append one provenance entry (module E format) to a bot's MEMORY.md. */
+export function appendMemory(botId: string, note: string, section?: string, why?: string): string {
+  const entry = [
+    `## ${note.trim().slice(0, 100).replace(/\n+/g, " ")}`,
+    `- remembered: ${note.trim().replace(/\n+/g, " ")}`,
+    `- when: ${new Date().toISOString()}`,
+    `- why: ${why?.trim() || "the agent saved it while working"}`,
+    `- source: agent-${botId}`,
+  ].join("\n");
   let content = readMemory(botId).trimEnd();
   if (section) {
     const heading = `## ${section.trim()}`;
@@ -87,14 +93,13 @@ export function appendMemory(botId: string, note: string, section?: string): str
       let end = idx + 1;
       while (end < lines.length && !lines[end].startsWith("## ")) end++;
       while (end > idx + 1 && lines[end - 1].trim() === "") end--;
-      lines.splice(end, 0, line);
+      lines.splice(end, 0, entry);
       content = lines.join("\n");
     } else {
-      content = `${content}${content ? "\n\n" : ""}${heading}\n${line}`;
+      content = `${content}${content ? "\n\n" : ""}${heading}\n\n${entry}`;
     }
   } else {
-    const afterHeading = /(^|\n)#[^\n]*$/.test(content);
-    content = `${content}${content ? (afterHeading ? "\n\n" : "\n") : ""}${line}`;
+    content = `${content}${content ? "\n\n" : ""}${entry}`;
   }
   return writeMemory(botId, `${content}\n`);
 }

@@ -328,6 +328,10 @@ export async function sendMessage(conversationId: ConversationId, text: string):
   await store.markRead(conversationId);
   publish({ type: "message", message });
 
+  // "remember that …" in a message lands in shared user-preference memory too.
+  const { captureMemoryFromMessage } = await import("./memory");
+  await captureMemoryFromMessage(message);
+
   // The reply streams over SSE; the request returns as soon as it's queued.
   if (bot) void runTurn({ bot, conversationId, content }).catch(() => {});
   if (room) void runRoom(room, message).catch(() => {});

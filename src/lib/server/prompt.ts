@@ -1,5 +1,6 @@
 import type { Bot } from "@/lib/shared/types";
 import { memoryForPrompt } from "./memory-files";
+import { memoryForPrompt as scopedMemory } from "./memory";
 
 export function systemPrompt(bot: Bot, capabilities: string[], toolInstructions: string[]): string {
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
@@ -37,6 +38,18 @@ export function systemPrompt(bot: Bot, capabilities: string[], toolInstructions:
         truncated ? "\n(MEMORY.md is longer than this; older lines are cut off. Tidy it with memory_edit.)" : "",
       ].join("\n"),
     );
+  }
+
+  // Shared team memory (module E): newest provenance entries, re-read from
+  // disk on every call so manual edits apply immediately.
+  const shared = scopedMemory();
+  const sharedSections: string[] = [];
+  if (shared.user) sharedSections.push(`### The person's preferences\n${shared.user}`);
+  if (shared.project) sharedSections.push(`### Project context\n${shared.project}`);
+  if (shared.decisions) sharedSections.push(`### Decisions already made\n${shared.decisions}`);
+  if (shared.taskHistory) sharedSections.push(`### Recent task history\n${shared.taskHistory}`);
+  if (sharedSections.length) {
+    sections.push(["## Shared team memory", ...sharedSections].join("\n\n"));
   }
 
   sections.push(...toolInstructions);

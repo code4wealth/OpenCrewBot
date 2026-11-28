@@ -397,8 +397,8 @@ export function registerOrchestrationExecutor(): void {
 
 // ── deliverable (FR-A6) ─────────────────────────────────────────────────
 
-/** When a run finishes, fold its final deliverable onto the run record. Call
- * this after driveRun resolves (the background wrapper does it). */
+/** When a run finishes, fold its final deliverable onto the run record and
+ * note the outcome in task-history memory. */
 export async function captureDeliverable(runId: string): Promise<RunRecord | null> {
   const run = await getRun(runId);
   if (!run) return null;
@@ -408,7 +408,13 @@ export async function captureDeliverable(runId: string): Promise<RunRecord | nul
     const next: RunRecord = { ...run, deliverable: consolidation.output };
     await saveRun(next);
     publish({ type: "runs-changed" });
+    const { recordTaskHistory } = await import("./memory");
+    recordTaskHistory(run.id, run.title, "done", `Deliverable ready: ${consolidation.output.slice(0, 200)}`);
     return next;
+  }
+  if (run.status === "failed" && !run.deliverable) {
+    const { recordTaskHistory } = await import("./memory");
+    recordTaskHistory(run.id, run.title, "failed", run.error ?? "unknown failure");
   }
   return run;
 }
