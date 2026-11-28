@@ -7,7 +7,7 @@ emoji: 🛡️
 color: "#ef4444"
 model:
   primary: google/gemini-3-flash-preview
-  fallback: [google/gemini-flash-latest]
+  fallback: [google/gemini-flash-lite-latest]
 skills: [verification]
 tools:
   webSearch: true

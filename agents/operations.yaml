@@ -7,7 +7,7 @@ emoji: 🗓️
 color: "#3b82f6"
 model:
   primary: google/gemini-3-flash-preview
-  fallback: [google/gemini-flash-latest]
+  fallback: [google/gemini-flash-lite-latest]
 skills: [lead-generation, reporting]
 tools:
   webSearch: false
