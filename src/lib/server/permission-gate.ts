@@ -19,6 +19,8 @@ export interface GateRequest {
   args?: unknown;
   level: PermissionLevel;
   allowList?: string[];
+  /** Overrides requestApproval's default wait. */
+  timeoutMs?: number;
   /** Linked orchestration task/run, when parking a plan task. */
   taskId?: string;
   runId?: string;
@@ -79,7 +81,7 @@ export function argsPreview(args: unknown, max = 300): string | undefined {
 /** Ask the person and wait for the decision (or a timeout). Resolves to the
  * final verdict: approved → allow, rejected/timed out → deny. The caller MUST
  * NOT run the action on deny. */
-export async function requestApproval(request: GateRequest, timeoutMs = 10 * 60_000): Promise<GateVerdict> {
+export async function requestApproval(request: GateRequest, timeoutMs = request.timeoutMs ?? 10 * 60_000): Promise<GateVerdict> {
   const approval: PendingApproval = {
     id: randomUUID().slice(0, 8),
     botId: request.botId,
@@ -254,7 +256,7 @@ async function queueApproval(request: GateRequest): Promise<string> {
 
 /** The gate verdict for an orchestration task's sensitive action: asks the
  * person and waits. Used by the task executor for needs_approval tasks. */
-export async function gateTaskAction(request: GateRequest, timeoutMs?: number): Promise<GateResult> {
+export async function gateTaskAction(request: GateRequest): Promise<GateResult> {
   const verdict = evaluate(request);
   if (verdict.decision === "allow") {
     await audit({
@@ -271,7 +273,7 @@ export async function gateTaskAction(request: GateRequest, timeoutMs?: number): 
     });
     return { blocked: false, reason: verdict.reason };
   }
-  const final = await requestApproval(request, timeoutMs);
+  const final = await requestApproval(request);
   return { blocked: final.decision !== "allow", reason: final.reason, approvalId: final.approvalId };
 }
 
