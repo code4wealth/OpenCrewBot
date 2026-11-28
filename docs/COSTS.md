@@ -17,4 +17,8 @@ Non-Nebius prices are estimates for cost tracking and are only applied to models
 
 **Where tracked:** every turn writes a `usage_events` row (provider, tokens, cost, run/task/bot ids); rollups at `GET /api/usage` and the Work → "Models & cost" page. Per-reply cost shows in chat. There is no hard spend cap yet (see LIMITATIONS).
 
-**This project's actual spend:** $0.00 — all development and demos ran without any paid API key.
+**Google Gemini (used, LIVE):** free tier — 20 requests/day on gemini-3-flash-preview (which is why the fallback to gemini-flash-lite-latest engages); no billing attached, actual spend **$0.00**. Prices if upgraded: ~$0.30/$2.50 per 1M (estimates, see table above).
+
+**Notion / GitHub / MCP (used, LIVE):** free tiers only — Notion integration API is free, GitHub API free with a PAT (5k/h), the filesystem MCP server is local. Actual spend **$0.00**.
+
+**This project's total actual spend: $0.00** — everything ran on free tiers and local components.
