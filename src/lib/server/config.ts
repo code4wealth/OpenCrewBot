@@ -48,6 +48,7 @@ export function modelProviderKeys(): Array<() => boolean> {
     () => Boolean(process.env.OPENAI_COMPATIBLE_API_KEY) && Boolean(process.env.OPENAI_COMPATIBLE_BASE_URL),
     // Ollama and friends usually need no key, so the base URL alone counts.
     () => Boolean(process.env.LOCAL_MODEL_BASE_URL),
+    () => Boolean(process.env.GROQ_API_KEY),
   ];
 }
 
@@ -86,6 +87,7 @@ function providerStatuses(): ProviderStatus[] {
       configured: Boolean(process.env.LOCAL_MODEL_BASE_URL),
       envKeys: ["LOCAL_MODEL_BASE_URL", "LOCAL_MODEL_API_KEY (optional)"],
     },
+    { id: "groq", label: "Groq", kind: "registry", configured: Boolean(process.env.GROQ_API_KEY), envKeys: ["GROQ_API_KEY"] },
     { id: "mock", label: "Mock model", kind: "mock", configured: true, envKeys: [], note: "Scripted model; no external calls" },
   ];
 }

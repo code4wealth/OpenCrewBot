@@ -161,3 +161,21 @@ describe("model-router", () => {
     });
   });
 });
+
+describe("bot model migration", () => {
+  it("migrates stored bots whose provider has no key to the default live chain", async () => {
+    process.env.NEBIUS_API_KEY = "";
+    delete process.env.NEBIUS_API_KEY;
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY = "test"; // default chain resolves to google
+    const { migrateBotModel, defaultModelRef } = await import("@/lib/server/model-router");
+    const stale = migrateBotModel({ model: "nebius/MiniMaxAI/MiniMax-M3" });
+    expect(stale).not.toBeNull();
+    expect(stale!.modelConfig.primary).toBe(defaultModelRef());
+    expect(defaultModelRef()).not.toContain("nebius"); // google configured in this env
+    expect(stale!.modelConfig.fallback.length).toBeGreaterThanOrEqual(1);
+    expect(stale!.modelConfig.fallback).toContain("google/gemini-flash-lite-latest");
+    // Idempotent: a configured bot is left alone.
+    const live = migrateBotModel({ model: defaultModelRef(), modelConfig: { primary: defaultModelRef(), fallback: [] } });
+    expect(live).toBeNull();
+  });
+});

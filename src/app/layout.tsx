@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // Browser extensions often add attributes to <html> before React loads;
     // this keeps that from being reported as a hydration mismatch.
     <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="h-full overflow-hidden">{children}</body>
+      <body suppressHydrationWarning className="h-full overflow-hidden">{children}</body>
     </html>
   );
 }

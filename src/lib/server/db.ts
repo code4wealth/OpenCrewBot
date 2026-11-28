@@ -123,15 +123,20 @@ export async function setSetting(key: string, value: unknown): Promise<void> {
 
 // ── bots ────────────────────────────────────────────────────────────────
 
-/** Fill in fields added after a bot was saved, so older rows keep working. */
+import { migrateBotModel } from "./model-router";
+
+/** Fill in fields added after a bot was saved, so older rows keep working.
+ * Also migrates model configs whose provider has no key (idempotent). */
 function normalizeBot(raw: Bot): Bot {
   // "ask" was the pre-2.0 name of ask_first; stored rows may still say it.
   const approval = (raw as { approval: string }).approval === "ask" ? "ask_first" : raw.approval;
+  const migrated = migrateBotModel(raw);
   return {
     ...raw,
     connections: raw.connections ?? [],
     approval,
     allowList: raw.allowList ?? [],
+    ...(migrated ? { modelConfig: migrated.modelConfig, model: migrated.model } : {}),
   };
 }
 

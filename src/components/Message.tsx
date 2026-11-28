@@ -326,7 +326,20 @@ export function MessageItem({ message, bot, showAuthor }: { message: ChatMessage
       </div>
       <div className="mt-1 flex h-4 flex-wrap gap-x-2 pl-2 text-[11.5px] text-faint opacity-0 transition-opacity group-hover:opacity-100">
         <span>{timeLabel(message.createdAt)}</span>
-        {message.model && !streaming && <span>{message.model === "mock" ? "mock model" : message.model.split("/").pop()}</span>}
+        {message.model && !streaming && (
+          <>
+            <span>{message.model === "mock" ? "mock model" : message.model}</span>
+            <span
+              className={clsx(
+                "rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase",
+                message.model === "mock" ? "bg-warn/20 text-warn" : "bg-ok/15 text-ok",
+              )}
+              title={message.model === "mock" ? "Scripted mock model" : "Real LLM call (tokens recorded)"}
+            >
+              {message.model === "mock" ? "MOCK" : "LIVE"}
+            </span>
+          </>
+        )}
         {message.usage && (message.usage.input > 0 || message.usage.output > 0) && (
           <span title={`${message.usage.input} in · ${message.usage.output} out`}>{formatTokens(message.usage.input + message.usage.output)} tokens</span>
         )}

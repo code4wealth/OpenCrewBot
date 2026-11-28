@@ -68,6 +68,14 @@ async function seed() {
     await seedClassicCrew();
     writeFileSync(SEED_MARKER, new Date().toISOString());
   }
+  // Idempotent rooms: collapse same-name duplicates, keep the oldest.
+  const allRooms = await store.listRooms();
+  const seen = new Set<string>();
+  for (const room of allRooms) {
+    const key = room.name.trim().toLowerCase();
+    if (seen.has(key)) await deleteRoom(room.id);
+    else seen.add(key);
+  }
   await store.setSetting(SEED_VERSION_KEY, SEED_VERSION);
 }
 

@@ -117,3 +117,37 @@ export function staticPrice(ref: string): { inputPerM: number; outputPerM: numbe
 }
 
 export type { ProviderStatus };
+
+// ── default chain + one-time model migration ────────────────────────────
+
+/** Preference-ordered default model refs; the first whose provider is
+ * configured wins. Keeps every bot on a live chain without per-bot edits. */
+const DEFAULT_CHAIN: string[] = [
+  "google/gemini-3-flash-preview",
+  "google/gemini-flash-lite-latest",
+  "groq/qwen/qwen3.8-27b",
+  "nebius/MiniMaxAI/MiniMax-M3",
+];
+
+export function defaultModelRef(): string {
+  return DEFAULT_CHAIN.find((ref) => refConfigured(ref)) ?? DEFAULT_CHAIN[0];
+}
+
+/** Fallbacks that accompany the default primary (configured ones only). */
+export function defaultFallbackChain(primary: string): string[] {
+  return DEFAULT_CHAIN.filter((ref) => ref !== primary && refConfigured(ref));
+}
+
+export interface MigratableModel {
+  model?: string;
+  modelConfig?: { primary?: string; fallback?: string[] };
+}
+
+/** Idempotent migration: returns the modelConfig a stored bot should have.
+ * Null when the stored config already points at a configured provider. */
+export function migrateBotModel(bot: MigratableModel): { modelConfig: { primary: string; fallback: string[] }; model: string } | null {
+  const primary = bot.modelConfig?.primary?.trim() || bot.model?.trim() || "";
+  if (primary && refConfigured(primary)) return null; // already live — nothing to do
+  const newPrimary = defaultModelRef();
+  return { modelConfig: { primary: newPrimary, fallback: defaultFallbackChain(newPrimary) }, model: newPrimary };
+}

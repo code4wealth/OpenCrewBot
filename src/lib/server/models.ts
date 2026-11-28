@@ -4,7 +4,10 @@
 import type { ModelOption } from "@/lib/shared/types";
 import { staticPrice } from "./model-router";
 
-export const DEFAULT_MODEL = "MiniMaxAI/MiniMax-M3";
+import { defaultModelRef } from "./model-router";
+
+/** The default model ref for new agents — first configured provider wins. */
+export const DEFAULT_MODEL = defaultModelRef();
 
 type Row = [id: string, context: number, tools: boolean, reasoning: boolean, vision: boolean, inPerM: number, outPerM: number];
 

@@ -68,6 +68,13 @@ function validate(input: { name?: string; url?: string; transport?: string; comm
 
 export async function addServer(input: { name: string; url?: string; transport?: "http" | "stdio"; command?: string; args?: string[]; token?: string; headers?: Record<string, string> }): Promise<McpServer> {
   validate(input);
+  // Idempotent by name: re-adding a server updates it instead of duplicating.
+  const existing = (await stored()).find((s) => s.name === input.name.trim().slice(0, 40));
+  if (existing) {
+    const updated: StoredServer = { ...existing, url: input.url?.trim() ?? existing.url, transport: input.transport ?? existing.transport, command: input.command ?? existing.command, args: input.args ?? existing.args, token: input.token?.trim() || existing.token, headers: input.headers ?? existing.headers };
+    await setSetting(KEY, (await stored()).map((s) => (s.id === existing.id ? updated : s)));
+    return toPublic(updated);
+  }
   const server: StoredServer = {
     id: randomUUID().slice(0, 6),
     name: input.name.trim().slice(0, 40),
