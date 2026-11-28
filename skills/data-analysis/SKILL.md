@@ -1,7 +1,7 @@
 ---
 name: data-analysis
 description: "Analyse a CSV or dataset: real calculations, distributions, trends, charts"
-when_to_use: "Spreadsheet analysis, sales numbers, KPIs, "look at this data" asks"
+when_to_use: "Spreadsheet analysis, sales numbers, KPIs, or any request to look at data"
 required_tools: [analyze_data, execute_typescript]
 output_format: the exact calculations used, a table, a chart, then 3-5 recommendations
 ---

@@ -1,9 +1,9 @@
 ---
 name: market-research
 description: "Research a market: size, segments, trends, customer needs, with sources"
-when_to_use: "The task asks about market size, industry trends, target segments, customer needs, or "research" in a business context"
+when_to_use: "The task asks about market size, industry trends, target segments, customer needs, or research in a business context"
 required_tools: [web_search, read_page]
-output_format: "findings with source URLs + a short "what this means" section"
+output_format: "findings with source URLs and a short what-this-means section"
 ---
 ## Steps
 1. Clarify what market and segment the question is about.
