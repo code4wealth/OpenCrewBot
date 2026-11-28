@@ -24,3 +24,16 @@ Honest note: with no LLM key, the agent's *reply* is scripted (mock model), so
 memory provably enters the next system prompt — unit-tested) rather than by a
 live LLM rephrasing its output. With a key in .env the same flow produces live
 model behaviour.
+
+## Live-model addendum (2026-11-28, Gemini)
+
+With a real LLM key, the same flow shows the agent's **own reply changing**:
+
+| Step | Evidence | Reply (real tokens) |
+|---|---|---|
+| Ask before edit | step6-reply1.json | "always lead with an executive summary and include structured tables" (2,415 in / 17 out) |
+| Hand-correct MEMORY.md | step5-hand-corrected.md | file edited: "keep every report under one page and always lead with a customer quote" |
+| Ask after edit | step6-reply2.json | "lead reports with an executive summary, **keep them under one page, start with a customer quote**, and include tables" (2,551 in / 26 out) |
+
+Files are re-read on every run — the correction took effect on the very next
+turn without any restart or code change.
